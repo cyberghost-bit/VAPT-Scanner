@@ -4,5 +4,7 @@ node_modules/
 .aistudio/
 public/assets/aistudio/
 modules/__pycache__/
+__pycache__/
+*.pyc
 *.log
 .DS_Store

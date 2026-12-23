@@ -1,6 +1,6 @@
 # Advanced VAPT Scanner
 
-A hardened, defensive Vulnerability Assessment and Penetration Testing (VAPT) web application built with **Node.js**, **Express**, **EJS**, and **Vanilla JavaScript**.
+A hardened, defensive Vulnerability Assessment and Penetration Testing (VAPT) web application powered by a **Python 3** scanning & OWASP Top 10 (2025) analysis engine (`app.py`, `modules/`) with a **Node.js**, **Express**, and **EJS** web interface and corporate PDF report generator.
 
 > **Legal Notice:** Intended strictly for **authorized** security testing and educational assessment on systems you own or have explicit written permission to test.
 
@@ -9,26 +9,38 @@ A hardened, defensive Vulnerability Assessment and Penetration Testing (VAPT) we
 ## Quick Start
 
 ### Prerequisites
-- Node.js **22+**
-- npm
+- [Python](https://www.python.org/) **3.10+** (standard library only — zero `pip` installs needed)
+- [Node.js](https://nodejs.org/) **22+** (web UI & PDF dependencies install automatically on first run)
 
-### Installation & Run
+### Clone & Launch
 
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Configure optional environment variables (see .env.example)
-cp .env.example .env
-
-# 3. Start the server (http://localhost:3000)
-npm start
+git clone https://github.com/cyberghost-bit/VAPT-Scanner.git
+cd VAPT-Scanner
+python3 app.py
 ```
 
-For development:
+Open **http://localhost:3000** in your browser.
+
+### Architecture
+- **`app.py`** — Main Python 3 entry point (loads `.env`, auto-installs missing Node dependencies, starts the web app, and runs standalone CLI scans).
+- **`modules/scanner.py` & `modules/security.py`** — Pure-Python 4-phase defensive VAPT engine (SSRF guard, soft-404 filtering, baseline XSS/SQLi checks, CSP/cookie/CORS/TLS/exposure/DNS audits, and OWASP Top 10 (2025) mapping). Live web scans execute this Python engine directly.
+- **`server.js` & `lib/`** — Express web server, EJS frontend, session/CSRF security layer, and PDF/JSON report generation (`pdfkit`).
+
+### Additional Python CLI Options
+
 ```bash
-npm run dev
+# Verify Python & Node.js environment and syntax checks
+python3 app.py --check
+
+# Run the full 4-phase Python OWASP Top 10 (2025) audit from the terminal
+python3 app.py --scan https://example.com
+
+# Run a quick profile and save full results to JSON
+python3 app.py --scan https://example.com --type quick --json report.json
 ```
+
+> You can also run `npm install && npm start` (or `node server.js`) directly; live scans still invoke `modules/scanner.py` via Python 3 automatically.
 
 ### Setting Up the First Account
 No hardcoded credentials are shipped in the source code or displayed on the login page. You can either:
@@ -97,8 +109,6 @@ See `.env.example`:
 - **HTTP Security Headers**: Strict CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Strict-Transport-Security` (on HTTPS), and hidden `X-Powered-By`.
 - **Target Validation**: Blocks non-HTTP(S) schemes, loopback (`localhost`, `127.0.0.1`, `::1`), cloud metadata (`169.254.169.254`), and private RFC1918 ranges by default (including DNS resolution checks).
 - **Authorization & File Safety**: Resource ownership checks on every scan status, result, delete, and report download endpoint, plus canonical path-boundary checks on report files.
-
----
 
 ---
 

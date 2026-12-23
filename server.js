@@ -4,10 +4,96 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { spawn } = require('child_process');
 
 const { Database } = require('./lib/database');
 const { VAPTScanner, validateTargetUrl } = require('./lib/scanner');
 const { ReportGenerator } = require('./lib/reportGenerator');
+
+function runPythonScanner(targetUrl, scanType, wordlist, onLog) {
+  return new Promise((resolve, reject) => {
+    const scriptPath = path.join(process.cwd(), 'modules', 'scanner.py');
+    if (!fs.existsSync(scriptPath)) {
+      return reject(Object.assign(new Error('Python scanner module not found'), { code: 'ENOENT' }));
+    }
+
+    const args = [scriptPath, '--target', targetUrl, '--scan-type', scanType];
+    if (wordlist) {
+      args.push('--wordlist', wordlist);
+    }
+
+    const pythonBin = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
+    const child = spawn(pythonBin, args, {
+      cwd: process.cwd(),
+      env: process.env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    let stdoutBuf = '';
+    let stderrBuf = '';
+    let finalResults = null;
+    let settled = false;
+
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        child.kill('SIGTERM');
+        reject(new Error('Python scanner timed out after 120 seconds.'));
+      }
+    }, 120000);
+
+    const handleLine = (line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      try {
+        const msg = JSON.parse(trimmed);
+        if (msg.event === 'log' && onLog) {
+          onLog(msg.message, msg.phase || 'init');
+        } else if (msg.event === 'result') {
+          finalResults = msg.results;
+        } else if (msg.event === 'error') {
+          stderrBuf += (stderrBuf ? '\n' : '') + String(msg.message || 'Python scanner error');
+        }
+      } catch {
+        // Ignore non-JSON diagnostic lines
+      }
+    };
+
+    child.stdout.on('data', (chunk) => {
+      stdoutBuf += chunk.toString('utf8');
+      let nlIdx;
+      while ((nlIdx = stdoutBuf.indexOf('\n')) !== -1) {
+        const line = stdoutBuf.slice(0, nlIdx);
+        stdoutBuf = stdoutBuf.slice(nlIdx + 1);
+        handleLine(line);
+      }
+    });
+
+    child.stderr.on('data', (chunk) => {
+      stderrBuf += chunk.toString('utf8');
+    });
+
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
+    });
+
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (stdoutBuf.trim()) handleLine(stdoutBuf);
+      if (settled) return;
+      settled = true;
+      if (code === 0 && finalResults) {
+        resolve(finalResults);
+      } else {
+        reject(new Error(stderrBuf.trim().slice(0, 300) || `Python scanner exited with code ${code}`));
+      }
+    });
+  });
+}
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -434,13 +520,26 @@ app.post('/scan/start', requireAuthApi, scanLimiter, verifyOriginAndCsrf, async 
     };
 
     try {
-      log('Initializing Security Assessment Engine...', 'init');
-      log(`Target: ${validatedTarget.normalizedTarget}`, 'init');
+      let results;
+      try {
+        results = await runPythonScanner(validatedTarget.normalizedTarget, scanType, wordlist, log);
+      } catch (pyErr) {
+        if (pyErr && pyErr.code === 'ENOENT') {
+          log('Python 3 unavailable; falling back to Node.js assessment engine...', 'init');
+          results = null;
+        } else {
+          throw pyErr;
+        }
+      }
 
-      const results = {};
+      if (!results) {
+        log('Initializing Security Assessment Engine...', 'init');
+        log(`Target: ${validatedTarget.normalizedTarget}`, 'init');
 
-      // Phase 1: Reconnaissance
-      log('PHASE 1: Reconnaissance Started', 'recon');
+        results = {};
+
+        // Phase 1: Reconnaissance
+        log('PHASE 1: Reconnaissance Started', 'recon');
       log('Running web technology detection...', 'recon');
       results.tech = await scanner.detectTechnologies();
       log('Technology detection complete.', 'recon');
@@ -542,11 +641,12 @@ app.post('/scan/start', requireAuthApi, scanLimiter, verifyOriginAndCsrf, async 
         results.owasp = { findings: [] };
       }
 
-      // Phase 4: Analysis
-      log('PHASE 4: Vulnerability Analysis Started', 'analysis');
-      results.analysis = scanner.analyzeVulnerabilities(results);
-      log('Severity classification & CVSS scoring complete.', 'analysis');
-      log('Remediation priorities generated.', 'analysis');
+        // Phase 4: Analysis
+        log('PHASE 4: Vulnerability Analysis Started', 'analysis');
+        results.analysis = scanner.analyzeVulnerabilities(results);
+        log('Severity classification & CVSS scoring complete.', 'analysis');
+        log('Remediation priorities generated.', 'analysis');
+      }
 
       // Generate Reports
       log('Generating PDF & JSON Reports...', 'report');
