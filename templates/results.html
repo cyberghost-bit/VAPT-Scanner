@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+{% block title %}Scan Results — VAPT Scanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">VAPT Report</h1>
+        <p class="page-subtitle">Target: <strong>{{ scan.target }}</strong> · {{ scan.created_at }}</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('download_pdf', scan_id=scan.id) }}" class="btn-danger">⬇ PDF Report</a>
+        <a href="{{ url_for('download_json', scan_id=scan.id) }}" class="btn-secondary">⬇ JSON Report</a>
+        <a href="{{ url_for('scan') }}" class="btn-primary">+ New Scan</a>
+    </div>
+</div>
+
+{% set analysis = results.get('analysis', {}) %}
+{% set sc = analysis.get('severity_counts', {}) %}
+{% set risk = analysis.get('overall_risk', 'Unknown') %}
+
+<!-- Risk Overview -->
+<div class="risk-overview">
+    <div class="risk-badge risk-badge--{{ risk|lower }}">
+        Overall Risk: {{ risk }}
+    </div>
+    <div class="sev-counts">
+        <div class="sev-count sev-count--critical">
+            <span class="count-num">{{ sc.get('Critical', 0) }}</span>
+            <span class="count-label">Critical</span>
+        </div>
+        <div class="sev-count sev-count--high">
+            <span class="count-num">{{ sc.get('High', 0) }}</span>
+            <span class="count-label">High</span>
+        </div>
+        <div class="sev-count sev-count--medium">
+            <span class="count-num">{{ sc.get('Medium', 0) }}</span>
+            <span class="count-label">Medium</span>
+        </div>
+        <div class="sev-count sev-count--low">
+            <span class="count-num">{{ sc.get('Low', 0) }}</span>
+            <span class="count-label">Low</span>
+        </div>
+    </div>
+</div>
+
+<!-- Tab Navigation -->
+<div class="results-tabs">
+    <button class="tab-btn active" data-tab="recon">Reconnaissance</button>
+    <button class="tab-btn" data-tab="enum">Enumeration</button>
+    <button class="tab-btn" data-tab="vulns">Vulnerabilities</button>
+    <button class="tab-btn" data-tab="owasp">OWASP</button>
+    <button class="tab-btn" data-tab="analysis">Analysis</button>
+</div>
+
+<!-- RECON TAB -->
+<div class="tab-content active" id="tab-recon">
+    {% set tech = results.get('tech', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">🔍 Technology Detection</h3>
+        <div class="info-grid">
+            <div class="info-item"><span class="info-label">Server</span><span class="info-value">{{ tech.get('server', 'Unknown') }}</span></div>
+            <div class="info-item"><span class="info-label">Powered By</span><span class="info-value">{{ tech.get('powered_by', 'N/A') or 'N/A' }}</span></div>
+            <div class="info-item"><span class="info-label">CMS</span><span class="info-value">{{ tech.get('cms', 'Not detected') or 'Not detected' }}</span></div>
+            <div class="info-item"><span class="info-label">Frameworks</span><span class="info-value">{{ tech.get('frameworks', [])|join(', ') or 'None' }}</span></div>
+            <div class="info-item"><span class="info-label">Languages</span><span class="info-value">{{ tech.get('languages', [])|join(', ') or 'None' }}</span></div>
+        </div>
+        {% if tech.get('interesting_headers') %}
+        <h4 class="subsection-title">Security Headers Status</h4>
+        <div class="headers-grid">
+            {% for header, value in tech.get('interesting_headers', {}).items() %}
+            <div class="header-item {% if value == 'MISSING' %}header-item--missing{% else %}header-item--present{% endif %}">
+                <span class="header-name">{{ header }}</span>
+                <span class="header-status">{{ 'MISSING ✗' if value == 'MISSING' else 'PRESENT ✓' }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% set crawl = results.get('crawl', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">🕷️ Web Crawler Results</h3>
+        <div class="meta-row">
+            <span class="meta-tag">Pages Crawled: {{ crawl.get('pages_crawled', 0) }}</span>
+            <span class="meta-tag">Links Found: {{ crawl.get('links', [])|length }}</span>
+            <span class="meta-tag">Forms Discovered: {{ crawl.get('forms', [])|length }}</span>
+        </div>
+        {% if crawl.get('links') %}
+        <div class="scroll-list">
+            {% for link in crawl.get('links', [])[:15] %}
+            <div class="list-item">{{ link }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% set dirs = results.get('dirs', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">📁 Directory Fuzzing</h3>
+        <div class="meta-row">
+            <span class="meta-tag">Checked: {{ dirs.get('total_checked', 0) }}</span>
+            <span class="meta-tag">Found: {{ dirs.get('found', [])|length }}</span>
+            <span class="meta-tag warning-tag">Interesting: {{ dirs.get('interesting', [])|length }}</span>
+        </div>
+        {% if dirs.get('interesting') %}
+        <table class="data-table">
+            <thead><tr><th>Path</th><th>URL</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for d in dirs.get('interesting', []) %}
+                <tr>
+                    <td><code>{{ d.path }}</code></td>
+                    <td class="url-cell">{{ d.url }}</td>
+                    <td><span class="status-code status-{{ d.status }}">{{ d.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+
+    {% set subs = results.get('subdomains', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">🌐 Subdomain Discovery</h3>
+        <p class="section-meta">Checked {{ subs.get('checked', 0) }} common subdomains for {{ subs.get('base_domain', '') }}</p>
+        {% if subs.get('found') %}
+        <table class="data-table">
+            <thead><tr><th>Subdomain</th><th>IP Address</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for s in subs.get('found', []) %}
+                <tr><td>{{ s.subdomain }}</td><td>{{ s.ip }}</td><td><span class="badge badge--completed">{{ s.status }}</span></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No subdomains resolved.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ENUM TAB -->
+<div class="tab-content" id="tab-enum">
+    {% set ports = results.get('ports', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">🔌 Port Scan Results</h3>
+        <div class="info-grid">
+            <div class="info-item"><span class="info-label">Host</span><span class="info-value">{{ ports.get('host', 'N/A') }}</span></div>
+            <div class="info-item"><span class="info-label">IP Address</span><span class="info-value">{{ ports.get('ip', 'N/A') }}</span></div>
+            <div class="info-item"><span class="info-label">Ports Scanned</span><span class="info-value">{{ ports.get('total_scanned', 0) }}</span></div>
+            <div class="info-item"><span class="info-label">Open Ports</span><span class="info-value danger-val">{{ ports.get('open', [])|length }}</span></div>
+        </div>
+        {% if ports.get('open') %}
+        <div class="port-list">
+            {% for p in ports.get('open', []) %}
+            <span class="port-badge port-badge--open">{{ p }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% set services = results.get('services', {}) %}
+    {% if services %}
+    <div class="result-section">
+        <h3 class="section-title">⚙️ Service Enumeration & Banner Grabbing</h3>
+        <table class="data-table">
+            <thead><tr><th>Port</th><th>Service</th><th>Risk</th><th>Banner</th></tr></thead>
+            <tbody>
+                {% for port, info in services.items() %}
+                <tr>
+                    <td><code>{{ port }}</code></td>
+                    <td>{{ info.service }}</td>
+                    <td><span class="severity-badge severity-{{ info.risk|lower }}">{{ info.risk }}</span></td>
+                    <td class="banner-cell">{{ info.banner or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% set os = results.get('os', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">💻 OS Detection</h3>
+        <div class="info-grid">
+            <div class="info-item"><span class="info-label">OS Detected</span><span class="info-value">{{ os.get('os', 'Unknown') }}</span></div>
+            <div class="info-item"><span class="info-label">Confidence</span><span class="info-value">{{ os.get('confidence', 'Low') }}</span></div>
+        </div>
+        {% if os.get('hints') %}
+        <ul class="hints-list">
+            {% for hint in os.get('hints', []) %}
+            <li>{{ hint }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</div>
+
+<!-- VULNS TAB -->
+<div class="tab-content" id="tab-vulns">
+    {% for vuln_type, key in [('XSS Testing', 'xss'), ('SQL Injection', 'sqli'), ('IDOR Testing', 'idor')] %}
+    {% set vdata = results.get(key, {}) %}
+    <div class="result-section">
+        <h3 class="section-title">
+            {% if key == 'xss' %}⚡{% elif key == 'sqli' %}💉{% else %}🔓{% endif %}
+            {{ vuln_type }}
+        </h3>
+        {% if vdata.get('findings') %}
+            {% for f in vdata.get('findings', []) %}
+            {% if f.get('severity') != 'Info' %}
+            <div class="vuln-card vuln-card--{{ f.get('severity', 'low')|lower }}">
+                <div class="vuln-header">
+                    <span class="vuln-type">{{ f.get('type', 'Finding') }}</span>
+                    <span class="severity-badge severity-{{ f.get('severity', 'low')|lower }}">
+                        {{ f.get('severity', 'Low') }} | CVSS {{ f.get('cvss', 'N/A') }}
+                    </span>
+                </div>
+                {% if f.get('url') %}<div class="vuln-detail"><strong>URL:</strong> {{ f.url }}</div>{% endif %}
+                {% if f.get('payload') %}<div class="vuln-detail"><strong>Payload:</strong> <code>{{ f.payload }}</code></div>{% endif %}
+                {% if f.get('evidence') %}<div class="vuln-detail"><strong>Evidence:</strong> {{ f.evidence }}</div>{% endif %}
+                {% if f.get('parameter') %}<div class="vuln-detail"><strong>Parameter:</strong> {{ f.parameter }}</div>{% endif %}
+                {% if f.get('remediation') %}<div class="vuln-remediation">🔧 {{ f.remediation }}</div>{% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+        {% else %}
+            <p class="muted">No {{ vuln_type|lower }} vulnerabilities detected.</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    {% set headers = results.get('headers', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">🛡️ Security Headers & Misconfigurations</h3>
+        {% if headers.get('findings') %}
+            {% for f in headers.get('findings', []) %}
+            <div class="vuln-card vuln-card--{{ f.get('severity', 'low')|lower }}">
+                <div class="vuln-header">
+                    <span class="vuln-type">{{ f.get('type') }}: <code>{{ f.get('header') }}</code></span>
+                    <span class="severity-badge severity-{{ f.get('severity', 'low')|lower }}">{{ f.get('severity') }} | CVSS {{ f.get('cvss', 'N/A') }}</span>
+                </div>
+                <div class="vuln-detail">{{ f.get('description') }}</div>
+                {% if f.get('remediation') %}<div class="vuln-remediation">🔧 {{ f.remediation }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {% set lfi = results.get('lfi', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">📂 Local File Inclusion / Path Traversal</h3>
+        <div class="meta-row">
+            <span class="meta-tag">Targets Tested: {{ lfi.get('targets_tested', 0) }}</span>
+            <span class="meta-tag {% if lfi.get('total_found', 0) > 0 %}warning-tag{% endif %}">Found: {{ lfi.get('total_found', 0) }}</span>
+        </div>
+        {% if lfi.get('findings') %}
+            {% for f in lfi.get('findings', []) %}
+            <div class="vuln-card vuln-card--{{ f.get('severity','low')|lower }}">
+                <div class="vuln-header">
+                    <span class="vuln-type">{{ f.get('type','Finding') }}</span>
+                    <span class="severity-badge severity-{{ f.get('severity','low')|lower }}">{{ f.get('severity') }} | CVSS {{ f.get('cvss','N/A') }}</span>
+                </div>
+                <div class="vuln-detail"><strong>URL:</strong> {{ f.url }}</div>
+                <div class="vuln-detail"><strong>Parameter:</strong> {{ f.parameter }}</div>
+                <div class="vuln-detail"><strong>Payload:</strong> <code>{{ f.payload }}</code></div>
+                <div class="vuln-detail"><strong>Evidence:</strong> {{ f.evidence }}</div>
+                {% if f.get('remediation') %}<div class="vuln-remediation">🔧 {{ f.remediation }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">No LFI/Path Traversal vulnerabilities detected.</p>
+        {% endif %}
+    </div>
+
+    {% set csrf = results.get('csrf', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">🔁 CSRF Vulnerabilities</h3>
+        <div class="meta-row">
+            <span class="meta-tag">POST Forms Checked: {{ csrf.get('forms_checked', 0) }}</span>
+            <span class="meta-tag {% if csrf.get('findings', [])|length > 0 %}warning-tag{% endif %}">Found: {{ csrf.get('findings', [])|length }}</span>
+        </div>
+        {% if csrf.get('findings') %}
+            {% for f in csrf.get('findings', []) %}
+            <div class="vuln-card vuln-card--{{ f.get('severity','low')|lower }}">
+                <div class="vuln-header">
+                    <span class="vuln-type">{{ f.get('type') }}</span>
+                    <span class="severity-badge severity-{{ f.get('severity','low')|lower }}">{{ f.get('severity') }} | CVSS {{ f.get('cvss','N/A') }}</span>
+                </div>
+                <div class="vuln-detail"><strong>URL:</strong> {{ f.url }}</div>
+                <div class="vuln-detail"><strong>Evidence:</strong> {{ f.evidence }}</div>
+                {% if f.get('remediation') %}<div class="vuln-remediation">🔧 {{ f.remediation }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">No CSRF vulnerabilities detected.</p>
+        {% endif %}
+    </div>
+
+    {% set redir = results.get('open_redirect', {}) %}
+    {% if redir.get('findings') %}
+    <div class="result-section">
+        <h3 class="section-title">↪ Open Redirect</h3>
+        {% for f in redir.get('findings', []) %}
+        <div class="vuln-card vuln-card--{{ f.get('severity','low')|lower }}">
+            <div class="vuln-header">
+                <span class="vuln-type">{{ f.get('type') }}</span>
+                <span class="severity-badge severity-{{ f.get('severity','low')|lower }}">{{ f.get('severity') }} | CVSS {{ f.get('cvss','N/A') }}</span>
+            </div>
+            <div class="vuln-detail"><strong>URL:</strong> {{ f.url }}</div>
+            <div class="vuln-detail"><strong>Parameter:</strong> {{ f.parameter }} | <strong>Payload:</strong> <code>{{ f.payload }}</code></div>
+            <div class="vuln-detail"><strong>Evidence:</strong> {{ f.evidence }}</div>
+            {% if f.get('remediation') %}<div class="vuln-remediation">🔧 {{ f.remediation }}</div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% set ssl = results.get('ssl', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">🔒 SSL/TLS Analysis</h3>
+        {% set ssl_info = ssl.get('info', {}) %}
+        <div class="info-grid">
+            <div class="info-item"><span class="info-label">SSL Enabled</span><span class="info-value">{{ 'Yes ✓' if ssl_info.get('enabled') else 'No ✗' }}</span></div>
+            <div class="info-item"><span class="info-label">Version</span><span class="info-value">{{ ssl_info.get('version', 'N/A') }}</span></div>
+            <div class="info-item"><span class="info-label">Cipher</span><span class="info-value">{{ ssl_info.get('cipher', 'N/A') }}</span></div>
+            <div class="info-item"><span class="info-label">Cert Valid</span><span class="info-value">{{ 'Yes ✓' if ssl_info.get('cert_valid') else 'No ✗' }}</span></div>
+            <div class="info-item"><span class="info-label">Issuer</span><span class="info-value">{{ ssl_info.get('cert_issuer', 'N/A') }}</span></div>
+            <div class="info-item"><span class="info-label">Expiry</span><span class="info-value">{{ ssl_info.get('cert_expiry', 'N/A') }}</span></div>
+        </div>
+        {% if ssl.get('findings') %}
+            {% for f in ssl.get('findings', []) %}
+            <div class="vuln-card vuln-card--{{ f.get('severity', 'low')|lower }}">
+                <div class="vuln-header">
+                    <span class="vuln-type">{{ f.type }}</span>
+                    <span class="severity-badge severity-{{ f.get('severity', 'low')|lower }}">{{ f.severity }} | CVSS {{ f.get('cvss', 'N/A') }}</span>
+                </div>
+                <div class="vuln-detail">{{ f.description }}</div>
+                {% if f.get('remediation') %}<div class="vuln-remediation">🔧 {{ f.remediation }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {% set api = results.get('api', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">🔌 API Endpoint Discovery</h3>
+        <p class="section-meta">Checked {{ api.get('checked', 0) }} common API patterns</p>
+        {% if api.get('found') %}
+        <table class="data-table">
+            <thead><tr><th>Endpoint</th><th>Status</th><th>JSON</th><th>Note</th></tr></thead>
+            <tbody>
+                {% for ep in api.get('found', []) %}
+                <tr>
+                    <td class="url-cell">{{ ep.url }}</td>
+                    <td><span class="status-code status-{{ ep.status }}">{{ ep.status }}</span></td>
+                    <td>{{ '✓' if ep.is_json else '✗' }}</td>
+                    <td>{{ ep.note }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No accessible API endpoints detected.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- OWASP TAB -->
+<div class="tab-content" id="tab-owasp">
+    {% set owasp = results.get('owasp', {}) %}
+    <div class="result-section">
+        <h3 class="section-title">🛡️ OWASP Top 10 Assessment</h3>
+        {% for f in owasp.get('findings', []) %}
+        <div class="owasp-card owasp-card--{{ f.get('severity', 'low')|lower }}">
+            <div class="owasp-header">
+                <span class="owasp-category">{{ f.category }}</span>
+                <span class="severity-badge severity-{{ f.get('severity', 'low')|lower }}">
+                    {{ f.severity }} | CVSS {{ f.get('cvss', 'N/A') }}
+                </span>
+            </div>
+            <div class="owasp-checks">
+                {% if f.get('checks') %}
+                Checks performed: {{ f.checks|join(', ') }}
+                {% endif %}
+            </div>
+            <div class="owasp-status">Status: {{ f.status }}</div>
+            {% if f.get('url') %}<div class="owasp-status">URL: {{ f.url }}</div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ANALYSIS TAB -->
+<div class="tab-content" id="tab-analysis">
+    <div class="result-section">
+        <h3 class="section-title">📊 Vulnerability Analysis Summary</h3>
+        <div class="risk-score-box">
+            <div class="risk-score-num">{{ analysis.get('risk_score', 0) }}</div>
+            <div class="risk-score-label">Risk Score</div>
+            <div class="risk-level risk-level--{{ risk|lower }}">{{ risk }} Risk</div>
+        </div>
+    </div>
+
+    {% if analysis.get('poc_examples') %}
+    <div class="result-section">
+        <h3 class="section-title">🔬 Exploitation Evidence (Simulated PoC)</h3>
+        <div class="warning-box">⚠️ All proof-of-concept demonstrations are simulated for academic purposes only.</div>
+        {% for poc in analysis.get('poc_examples', []) %}
+        <div class="poc-card">
+            <div class="poc-vuln">{{ poc.vuln }}</div>
+            <div class="poc-command"><code>{{ poc.poc }}</code></div>
+            <div class="poc-impact"><strong>Impact:</strong> {{ poc.impact }}</div>
+            <div class="poc-note">{{ poc.note }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if analysis.get('remediation_priority') %}
+    <div class="result-section">
+        <h3 class="section-title">🔧 Priority Remediation Recommendations</h3>
+        {% for v in analysis.get('remediation_priority', []) %}
+        <div class="remediation-item">
+            <span class="severity-badge severity-{{ v.get('severity', 'low')|lower }}">{{ v.get('severity', 'Low') }}</span>
+            <span class="rem-type">{{ v.get('type', v.get('header', 'Finding')) }}</span>
+            {% if v.get('remediation') %}
+            <div class="rem-action">→ {{ v.remediation }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="result-section">
+        <h3 class="section-title">📥 Download Full Reports</h3>
+        <div class="download-grid">
+            <a href="{{ url_for('download_pdf', scan_id=scan.id) }}" class="download-card">
+                <div class="dl-icon">📄</div>
+                <div class="dl-label">PDF Report</div>
+                <div class="dl-desc">Formatted professional report</div>
+            </a>
+            <a href="{{ url_for('download_json', scan_id=scan.id) }}" class="download-card">
+                <div class="dl-icon">📋</div>
+                <div class="dl-label">JSON Report</div>
+                <div class="dl-desc">Raw structured data</div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% endblock %}
