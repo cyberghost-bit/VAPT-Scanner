@@ -1,11 +1,5 @@
-{% extends "base.html" %}
-{% block title %}New Scan — VAPT Scanner{% endblock %}
+<%- include('partials/header', { title: 'New Scan — VAPT Scanner', extraCss: '/static/css/scan.css', activePage: 'scan' }) %>
 
-{% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/scan.css') }}">
-{% endblock %}
-
-{% block content %}
 <div class="page-header">
     <div>
         <h1 class="page-title">Launch VAPT Scan</h1>
@@ -122,13 +116,10 @@
             <p class="success-msg">✅ Scan completed successfully!</p>
             <div class="action-buttons">
                 <button class="btn-primary" id="viewResultsBtn">View Full Results</button>
-                <a href="{{ url_for('scan') }}" class="btn-secondary">Run Another Scan</a>
+                <a href="/scan" class="btn-secondary">Run Another Scan</a>
             </div>
         </div>
     </div>
 </div>
-{% endblock %}
 
-{% block extra_js %}
-<script src="{{ url_for('static', filename='js/scan.js') }}"></script>
-{% endblock %}
+<%- include('partials/footer', { extraJs: '/static/js/scan.js' }) %>

@@ -1,0 +1,305 @@
+<%- include('partials/header', { title: 'Help & OWASP Guide — VAPT Scanner', extraCss: '/static/css/help.css', activePage: 'help' }) %>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Help & Knowledge Base</h1>
+        <p class="page-subtitle">OWASP Top 10 (2025) — Vulnerability Reference Guide</p>
+    </div>
+</div>
+
+<div class="help-layout">
+    <aside class="help-sidebar">
+        <nav class="help-nav">
+            <a href="#overview" class="help-nav-link">OWASP Overview</a>
+            <a href="#owasp-2025" class="help-nav-link">OWASP Top 10 (2025)</a>
+            <a href="#a01-2025" class="help-nav-link">A01:2025 — Access Control</a>
+            <a href="#a02-2025" class="help-nav-link">A02:2025 — Misconfiguration</a>
+            <a href="#a03-2025" class="help-nav-link">A03:2025 — Supply Chain</a>
+            <a href="#a04-2025" class="help-nav-link">A04:2025 — Cryptographic</a>
+            <a href="#a05-2025" class="help-nav-link">A05:2025 — Injection</a>
+            <a href="#a06-2025" class="help-nav-link">A06:2025 — Insecure Design</a>
+            <a href="#a07-2025" class="help-nav-link">A07:2025 — Auth Failures</a>
+            <a href="#a08-2025" class="help-nav-link">A08:2025 — Integrity Failures</a>
+            <a href="#a09-2025" class="help-nav-link">A09:2025 — Logging &amp; Alerting</a>
+            <a href="#a10-2025" class="help-nav-link">A10:2025 — Exceptions</a>
+            <a href="#scanner-guide" class="help-nav-link">Scanner Guide</a>
+        </nav>
+    </aside>
+
+    <div class="help-content">
+        <section id="overview" class="help-section">
+            <h2 class="help-title">What is OWASP Top 10?</h2>
+            <p>The OWASP Top 10 is a standard awareness document for developers and security professionals.
+               It represents a broad consensus about the most critical security risks to web applications.
+               Published by the Open Web Application Security Project (OWASP), it is widely adopted as a 
+               de facto standard for web application security.</p>
+            <div class="highlight-box">
+                <strong>Our scanner maps every finding directly to the OWASP Top 10 (2025)</strong> using
+                defensive header, CSP/HSTS, CORS, cookie, TLS, CSRF, SRI, baseline-compared reflection,
+                exposed-log, and stack-trace/HTTP 5xx exception checks.
+            </div>
+        </section>
+
+        <section id="owasp-2025" class="help-section">
+            <h2 class="help-title">OWASP Top 10 (2025) — Key Focus Areas</h2>
+            <p>The 2025 edition reflects modern web application risks, cloud-native deployments, and
+               third-party dependency ecosystems. Highlights include:</p>
+            <div class="vuln-examples">
+                <h4>Key Highlights:</h4>
+                <ul>
+                    <li><strong>A01:2025 — Broken Access Control</strong> encompasses authorization flaws and Server-Side Request Forgery (SSRF).</li>
+                    <li><strong>A02:2025 — Security Misconfiguration</strong> highlights cloud, header, cookie, and default hardening issues.</li>
+                    <li><strong>A03:2025 — Software Supply Chain Failures</strong> covers third-party libraries, build pipelines, and CDN dependencies.</li>
+                    <li><strong>A09:2025 — Security Logging &amp; Alerting Failures</strong> emphasizes audit logging, timely alerting, and incident response.</li>
+                    <li><strong>A10:2025 — Mishandling of Exceptional Conditions</strong> covers unsafe error handling, edge cases, and failing open.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="a01-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A01</span> Broken Access Control (2025)</h2>
+            <p>Remains the #1 web application security risk. Access control ensures users cannot act outside
+               their intended permissions. In 2025, this category also incorporates Server-Side Request Forgery
+               (SSRF), where attackers coerce the server into issuing unauthorized requests to internal or remote resources.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Insecure Direct Object References (IDOR) and missing object ownership checks</li>
+                    <li>Privilege escalation and missing function-level access control</li>
+                    <li>Directory traversal, open redirects, and overly permissive CORS policies</li>
+                    <li>SSRF targeting internal services, loopback addresses, or cloud metadata endpoints</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Checks IDOR patterns, sensitive path exposure,
+                CORS policies, open redirects, and URL-accepting SSRF parameters, while enforcing strict
+                scheme/DNS/private-IP SSRF protection on scan targets.
+            </div>
+        </section>
+
+        <section id="a02-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A02</span> Security Misconfiguration (2025)</h2>
+            <p>Ranked #2 in 2025, applications and cloud environments frequently ship with insecure defaults,
+               incomplete hardening, unnecessary HTTP methods, or missing security headers.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Missing or weak CSP, HSTS, X-Content-Type-Options, or Referrer-Policy headers</li>
+                    <li>Cookies missing HttpOnly, Secure, or SameSite attributes</li>
+                    <li>Dangerous HTTP methods enabled (e.g., TRACE)</li>
+                    <li>Exposed configuration files, backups, or directory listings (.env, .git, phpinfo.php)</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Performs deep HTTP header, CSP/HSTS directive,
+                CORS, per-cookie attribute, HTTP method, directory listing, and sensitive-path exposure checks.
+            </div>
+        </section>
+
+        <section id="a03-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A03</span> Software Supply Chain Failures (2025)</h2>
+            <p>Covers the entire software supply chain, including third-party libraries, transitive dependencies,
+               package registries, build systems, and external CDN assets.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Outdated or unpatched frameworks, runtime engines, and dependencies</li>
+                    <li>Compromised third-party packages or unverified CDN scripts</li>
+                    <li>Missing lockfiles, SBOMs, or automated dependency vulnerability scanning</li>
+                    <li>Exposing server/framework versions in HTTP headers or HTML metadata</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Fingerprints server headers, frameworks, and
+                frontend libraries for version exposure and checks external scripts for Subresource Integrity (SRI).
+            </div>
+        </section>
+
+        <section id="a04-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A04</span> Cryptographic Failures (2025)</h2>
+            <p>Failures related to protecting data in transit and at rest through cryptography, often leading to
+               exposure of credentials, session tokens, or sensitive user records.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Transmitting sensitive data over unencrypted HTTP instead of HTTPS</li>
+                    <li>Expired TLS certificates, legacy protocols (TLS 1.0/1.1), or weak cipher suites</li>
+                    <li>Missing HSTS enforcement allowing protocol downgrade attacks</li>
+                    <li>Weak password hashing or hardcoded secrets in code or repositories</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Verifies HTTPS usage, inspects TLS protocol
+                versions, certificate validity/expiry, cipher strength, and HSTS directives.
+            </div>
+        </section>
+
+        <section id="a05-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A05</span> Injection (2025)</h2>
+            <p>Occurs when untrusted input is interpreted as executable code or queries rather than data,
+               spanning SQL, NoSQL, OS command, LDAP, template, and cross-site scripting (XSS) injection.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Reflected, stored, or DOM-based Cross-Site Scripting (XSS)</li>
+                    <li>SQL/NoSQL injection from string-concatenated database queries</li>
+                    <li>Command, template, or path-based injection flaws</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Runs baseline-compared reflection checks on
+                parameters to avoid false positives, inspects responses for database error patterns, and
+                reviews path parameters safely.
+            </div>
+        </section>
+
+        <section id="a06-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A06</span> Insecure Design (2025)</h2>
+            <p>Focuses on missing or ineffective security controls rooted in architecture and design rather
+               than simple implementation bugs — issues that cannot be fixed by a minor patch alone.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Missing CSRF protections on state-changing POST forms</li>
+                    <li>Lack of threat modeling, rate limiting, or abuse-case defenses</li>
+                    <li>Predictable workflows or missing server-side business logic validation</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Inspects POST forms for anti-CSRF token presence
+                and flags indicators of missing defensive controls and predictable resource exposure.
+            </div>
+        </section>
+
+        <section id="a07-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A07</span> Authentication Failures (2025)</h2>
+            <p>Covers weaknesses in verifying user identity, protecting credentials, and managing sessions securely.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Weak password policies, credential stuffing, or missing brute-force lockouts</li>
+                    <li>Improper session invalidation, fixation, or exposed session identifiers</li>
+                    <li>Insecure password reset flows and missing multi-factor authentication (MFA)</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Audits cookie security flags (HttpOnly, Secure, SameSite)
+                and checks for authentication endpoints served over cleartext HTTP.
+            </div>
+        </section>
+
+        <section id="a08-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A08</span> Software or Data Integrity Failures (2025)</h2>
+            <p>Covers failures to verify the integrity of code, external assets, serialized objects, updates,
+               and CI/CD pipelines before trusting or executing them.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Loading external scripts or assets without Subresource Integrity (SRI) hashes</li>
+                    <li>Insecure deserialization of untrusted data</li>
+                    <li>Unsigned updates, artifacts, or unverified CI/CD deployment steps</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Inspects external script references on target
+                pages for missing Subresource Integrity (SRI) attributes.
+            </div>
+        </section>
+
+        <section id="a09-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A09</span> Security Logging and Alerting Failures (2025)</h2>
+            <p>Emphasizes audit logging and timely alerting. Without reliable logs, anomaly detection, and
+               actionable alerts, attackers can persist undetected.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Failing to log authentication failures, privilege changes, and high-value actions</li>
+                    <li>Missing real-time alerts for repeated attacks or suspicious traffic</li>
+                    <li>Exposing raw log files or verbose error traces publicly</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Checks for publicly accessible sensitive log paths
+                and verbose database or application error leakage in HTTP responses.
+            </div>
+        </section>
+
+        <section id="a10-2025" class="help-section">
+            <h2 class="help-title"><span class="owasp-num">A10</span> Mishandling of Exceptional Conditions (2025)</h2>
+            <p>A new category in 2025 covering poor handling of unexpected errors, edge cases, malformed inputs,
+               and resource exhaustion — particularly when systems fail open or leak sensitive internals.</p>
+            <div class="vuln-examples">
+                <h4>Common Issues:</h4>
+                <ul>
+                    <li>Failing open by bypassing authentication or authorization when an error occurs</li>
+                    <li>Leaking stack traces, SQL errors, file paths, or internal details on unhandled exceptions</li>
+                    <li>Missing timeouts, bounds checks, or graceful recovery on malformed or unexpected inputs</li>
+                </ul>
+            </div>
+            <div class="how-detected">
+                <strong>How Our Scanner Detects It:</strong> Scans target responses for stack-trace and
+                unhandled exception signatures, flags HTTP 5xx error paths, and detects verbose database
+                error leakage.
+            </div>
+        </section>
+
+        <section id="scanner-guide" class="help-section">
+            <h2 class="help-title">Scanner Operation Guide</h2>
+            <div class="guide-grid">
+                <div class="guide-card">
+                    <div class="guide-phase">Phase 1</div>
+                    <h4>Reconnaissance</h4>
+                    <ul>
+                        <li>Technology stack identification</li>
+                        <li>Web crawling and link discovery</li>
+                        <li>Subdomain enumeration</li>
+                        <li>Directory and file fuzzing</li>
+                    </ul>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-phase">Phase 2</div>
+                    <h4>Enumeration</h4>
+                    <ul>
+                        <li>TCP port scanning</li>
+                        <li>Service identification</li>
+                        <li>OS fingerprinting</li>
+                        <li>Banner grabbing</li>
+                    </ul>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-phase">Phase 3</div>
+                    <h4>Vulnerability Scanning</h4>
+                    <ul>
+                        <li>XSS payload testing</li>
+                        <li>SQL injection detection</li>
+                        <li>IDOR pattern testing</li>
+                        <li>Header security analysis</li>
+                        <li>SSL/TLS assessment</li>
+                        <li>API discovery</li>
+                        <li>OWASP Top 10 checks</li>
+                    </ul>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-phase">Phase 4</div>
+                    <h4>Analysis & Reporting</h4>
+                    <ul>
+                        <li>CVSS v3.1 scoring</li>
+                        <li>Severity classification</li>
+                        <li>PoC simulation</li>
+                        <li>PDF & JSON reports</li>
+                        <li>Remediation guidance</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Authorized Testing Only:</strong>
+                Only scan systems, domains, and applications that you own or have explicit written
+                permission to test. Unauthorized scanning or probing of third-party targets may violate
+                applicable laws and policies.
+            </div>
+        </section>
+    </div>
+</div>
+
+<%- include('partials/footer', { extraJs: '/static/js/help.js' }) %>

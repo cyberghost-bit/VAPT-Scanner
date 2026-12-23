@@ -1,45 +1,39 @@
-{% extends "base.html" %}
-{% block title %}Dashboard — VAPT Scanner{% endblock %}
+<%- include('partials/header', { title: 'Dashboard — VAPT Scanner', extraCss: '/static/css/dashboard.css', activePage: 'dashboard' }) %>
 
-{% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-{% endblock %}
-
-{% block content %}
 <div class="page-header">
     <div>
         <h1 class="page-title">Security Dashboard</h1>
-        <p class="page-subtitle">Welcome back, <strong>{{ session.username }}</strong></p>
+        <p class="page-subtitle">Welcome back, <strong><%= session.username %></strong></p>
     </div>
-    <a href="{{ url_for('scan') }}" class="btn-primary">+ New Scan</a>
+    <a href="/scan" class="btn-primary">+ New Scan</a>
 </div>
 
 <div class="stats-grid">
     <div class="stat-card">
         <div class="stat-icon stat-icon--blue">📊</div>
         <div class="stat-info">
-            <div class="stat-value">{{ stats.total }}</div>
+            <div class="stat-value"><%= stats.total %></div>
             <div class="stat-label">Total Scans</div>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon stat-icon--green">✅</div>
         <div class="stat-info">
-            <div class="stat-value">{{ stats.completed }}</div>
+            <div class="stat-value"><%= stats.completed %></div>
             <div class="stat-label">Completed</div>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon stat-icon--yellow">⏳</div>
         <div class="stat-info">
-            <div class="stat-value">{{ stats.running }}</div>
+            <div class="stat-value"><%= stats.running %></div>
             <div class="stat-label">In Progress</div>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon stat-icon--red">🔴</div>
         <div class="stat-info">
-            <div class="stat-value">{{ stats.critical }}</div>
+            <div class="stat-value"><%= stats.critical %></div>
             <div class="stat-label">Critical Findings</div>
         </div>
     </div>
@@ -49,32 +43,32 @@
     <div class="panel">
         <div class="panel-header">
             <h2 class="panel-title">Recent Scans</h2>
-            <a href="{{ url_for('history') }}" class="link-muted">View All →</a>
+            <a href="/history" class="link-muted">View All →</a>
         </div>
-        {% if scans %}
+        <% if (scans && scans.length > 0) { %>
         <div class="scan-list">
-            {% for scan in scans %}
+            <% scans.forEach(function(scan) { %>
             <div class="scan-item">
                 <div class="scan-info">
-                    <span class="scan-target">{{ scan.target }}</span>
-                    <span class="scan-meta">{{ scan.scan_type }} · {{ scan.created_at }}</span>
+                    <span class="scan-target"><%= scan.target %></span>
+                    <span class="scan-meta"><%= scan.scan_type %> · <%= scan.created_at %></span>
                 </div>
                 <div class="scan-right">
-                    <span class="badge badge--{{ scan.status }}">{{ scan.status }}</span>
-                    {% if scan.status == 'completed' %}
-                    <a href="{{ url_for('scan_results', scan_id=scan.id) }}" class="btn-sm">View</a>
-                    {% endif %}
+                    <span class="badge badge--<%= scan.status %>"><%= scan.status %></span>
+                    <% if (scan.status === 'completed') { %>
+                    <a href="/scan/<%= scan.id %>/results" class="btn-sm">View</a>
+                    <% } %>
                 </div>
             </div>
-            {% endfor %}
+            <% }); %>
         </div>
-        {% else %}
+        <% } else { %>
         <div class="empty-state">
             <div class="empty-icon">🔍</div>
             <p>No scans yet. Start your first VAPT assessment.</p>
-            <a href="{{ url_for('scan') }}" class="btn-primary">Start Scan</a>
+            <a href="/scan" class="btn-primary">Start Scan</a>
         </div>
-        {% endif %}
+        <% } %>
     </div>
 
     <div class="panel">
@@ -117,4 +111,5 @@
         </div>
     </div>
 </div>
-{% endblock %}
+
+<%- include('partials/footer') %>

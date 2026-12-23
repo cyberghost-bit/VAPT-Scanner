@@ -4,11 +4,11 @@
     "scan_id": "63e79729-86da-4bc1-88af-9d253586addc",
     "target": "192.168.0.122",
     "generated_at": "2026-12-20 16:26:05",
-    "tool": "Advanced VAPT Scanner v1.0",
+    "tool": "Advanced VAPT Scanner v2.0",
     "classification": "CONFIDENTIAL"
   },
   "executive_summary": {
-    "overview": "A comprehensive vulnerability assessment and penetration test was conducted against the target '192.168.0.122'. The assessment identified 139 security findings, comprising 83 Critical, 54 High, 1 Medium, and 1 Low severity issues. The overall risk rating for the target is assessed as <b>Critical</b>. Immediate remediation of Critical and High severity findings is strongly recommended.",
+    "overview": "An automated defensive security assessment was conducted against the target '192.168.0.122'. The assessment identified 139 security finding(s), comprising 83 Critical, 54 High, 1 Medium, and 1 Low severity issues. Based on weighted severity scoring and OWASP Top 10 (2025) risk evaluation, the overall risk rating is Critical. Stakeholders should prioritize remediation of Critical and High severity findings before addressing lower-risk hardening items.",
     "risk": "Critical",
     "total_findings": 139,
     "severity_counts": {
@@ -21,26 +21,26 @@
   },
   "scope": {
     "target": "192.168.0.122",
-    "scan_type": "Full Automated VAPT",
+    "scan_type": "Automated Security Assessment",
     "phases": [
       "Reconnaissance",
       "Enumeration",
-      "Vulnerability Scanning",
+      "Vulnerability & Config Audit",
       "Analysis"
     ]
   },
   "methodology": {
-    "approach": "Black-Box Testing",
+    "approach": "Authorized Black-Box Security Audit",
     "standards": [
-      "OWASP Top 10",
+      "OWASP Top 10 (2025)",
       "PTES",
       "NIST SP 800-115"
     ],
     "phases": {
-      "recon": "Web crawling, tech detection, subdomain discovery, dir fuzzing",
-      "enum": "Port scanning, service enumeration, OS fingerprinting, banner grabbing",
-      "vuln": "XSS, SQLi, IDOR, header analysis, SSL/TLS check, OWASP checks",
-      "analysis": "CVSS scoring, severity classification, PoC generation, remediation"
+      "recon": "Technology fingerprinting, crawling, subdomain DNS lookup, path discovery",
+      "enum": "Port status checks, banner inspection, OS hinting",
+      "vuln": "Reflection checks, DB error leakage, header/CSP/CORS/cookie audits, TLS checks",
+      "analysis": "CVSS scoring, risk classification, dynamic OWASP mapping, remediation priority"
     }
   },
   "findings": {
@@ -1614,16 +1614,25 @@
         "targets_tested": 57,
         "total_found": 43
       },
+      "lfi": {
+        "findings": []
+      },
       "idor": {
         "findings": [],
         "patterns_tested": 11
+      },
+      "csrf": {
+        "findings": []
+      },
+      "open_redirect": {
+        "findings": []
       },
       "headers": {
         "findings": [
           {
             "type": "Missing Security Header",
             "header": "x-frame-options",
-            "description": "Missing X-Frame-Options \u2014 Clickjacking attack possible",
+            "description": "Missing X-Frame-Options — Clickjacking attack possible",
             "severity": "Medium",
             "cvss": 4.3,
             "remediation": "Add: X-Frame-Options: DENY or SAMEORIGIN"
@@ -1631,7 +1640,7 @@
           {
             "type": "Missing Security Header",
             "header": "content-security-policy",
-            "description": "Missing Content-Security-Policy \u2014 XSS attacks facilitated",
+            "description": "Missing Content-Security-Policy — XSS attacks facilitated",
             "severity": "High",
             "cvss": 6.1,
             "remediation": "Implement: Content-Security-Policy: default-src 'self'"
@@ -1639,7 +1648,7 @@
           {
             "type": "Missing Security Header",
             "header": "x-content-type-options",
-            "description": "Missing X-Content-Type-Options \u2014 MIME sniffing possible",
+            "description": "Missing X-Content-Type-Options — MIME sniffing possible",
             "severity": "Medium",
             "cvss": 3.7,
             "remediation": "Add: X-Content-Type-Options: nosniff"
@@ -1647,7 +1656,7 @@
           {
             "type": "Missing Security Header",
             "header": "strict-transport-security",
-            "description": "Missing HSTS \u2014 SSL stripping / downgrade attacks possible",
+            "description": "Missing HSTS — SSL stripping / downgrade attacks possible",
             "severity": "Medium",
             "cvss": 5.9,
             "remediation": "Add: Strict-Transport-Security: max-age=31536000; includeSubDomains"
@@ -1663,7 +1672,7 @@
           {
             "type": "Missing Security Header",
             "header": "referrer-policy",
-            "description": "Missing Referrer-Policy \u2014 URL info may leak",
+            "description": "Missing Referrer-Policy — URL info may leak",
             "severity": "Low",
             "cvss": 2.6,
             "remediation": "Add: Referrer-Policy: strict-origin-when-cross-origin"
@@ -1671,9 +1680,9 @@
           {
             "type": "Missing Security Header",
             "header": "permissions-policy",
-            "description": "Missing Permissions-Policy \u2014 Browser features unrestricted",
+            "description": "Missing Permissions-Policy — Browser features unrestricted",
             "severity": "Low",
-            "cvss": 2.0,
+            "cvss": 2,
             "remediation": "Add: Permissions-Policy: camera=(), microphone=(), geolocation=()"
           },
           {
@@ -1681,7 +1690,7 @@
             "header": "server",
             "description": "server reveals: Apache/2.2.8 (Ubuntu) DAV/2",
             "severity": "Low",
-            "cvss": 2.0,
+            "cvss": 2,
             "remediation": "Remove or obscure the server header"
           },
           {
@@ -1689,7 +1698,7 @@
             "header": "x-powered-by",
             "description": "x-powered-by reveals: PHP/5.2.4-2ubuntu5.10",
             "severity": "Low",
-            "cvss": 2.0,
+            "cvss": 2,
             "remediation": "Remove or obscure the x-powered-by header"
           }
         ],
@@ -1709,7 +1718,7 @@
         "findings": [
           {
             "type": "HTTPS Not Available",
-            "description": "Port 443 refused \u2014 no HTTPS",
+            "description": "Port 443 refused — no HTTPS",
             "severity": "High",
             "cvss": 7.5,
             "remediation": "Enable HTTPS with a valid SSL/TLS certificate."
@@ -1723,115 +1732,114 @@
       "owasp": {
         "findings": [
           {
-            "category": "A01:2021 \u2014 Broken Access Control",
+            "category": "A01:2025 — Broken Access Control",
             "checks": [
-              "Admin panel exposure",
-              "IDOR",
-              "Directory traversal",
-              "Forced browsing"
+              "IDOR parameter hygiene",
+              "Sensitive path exposure",
+              "CORS policy",
+              "Open redirects",
+              "SSRF URL-parameter review"
             ],
-            "status": "No obvious access control bypass",
-            "severity": "Medium",
-            "cvss": 4.0
-          },
-          {
-            "category": "A02:2021 \u2014 Cryptographic Failures",
-            "checks": [
-              "HTTPS enforcement",
-              "Cookie security",
-              "SSL/TLS version"
-            ],
-            "status": "\u26a0 Site over HTTP \u2014 data unencrypted in transit",
+            "status": "2 sensitive path(s)",
             "severity": "High",
             "cvss": 7.5
           },
           {
-            "category": "A03:2021 \u2014 Injection (SQLi, XSS, LFI)",
+            "category": "A02:2025 — Security Misconfiguration",
             "checks": [
-              "SQL Injection (error/boolean/time)",
-              "XSS (reflected/stored/DOM)",
-              "LFI/Path Traversal"
+              "Security headers & CSP",
+              "HTTP methods (TRACE)",
+              "Directory listing",
+              "Exposed config/env paths"
             ],
-            "status": "Full injection suite executed \u2014 see Vulnerabilities tab",
-            "severity": "Critical",
-            "cvss": 9.8
+            "status": "9 header/method finding(s), 2 exposed config/backup path(s)",
+            "severity": "High",
+            "cvss": 7.5
           },
           {
-            "category": "A04:2021 \u2014 Insecure Design",
+            "category": "A03:2025 — Software Supply Chain Failures",
             "checks": [
-              "Rate limiting",
-              "Input validation patterns",
-              "Security controls"
+              "Server & framework disclosure",
+              "CMS fingerprinting",
+              "Third-party script/style SRI"
             ],
-            "status": "Manual design review recommended",
+            "status": "Disclosed: Apache/2.2.8 (Ubuntu) DAV/2 / PHP/5.2.4-2ubuntu5.10",
+            "severity": "Medium",
+            "cvss": 4.3
+          },
+          {
+            "category": "A04:2025 — Cryptographic Failures",
+            "checks": [
+              "HTTPS enforcement",
+              "TLS protocol & expiry",
+              "HSTS directive audit",
+              "Secure cookie flags"
+            ],
+            "status": "HTTP scheme used (cleartext transport), 1 TLS finding(s), 1 HSTS finding(s)",
+            "severity": "High",
+            "cvss": 7.5
+          },
+          {
+            "category": "A05:2025 — Injection",
+            "checks": [
+              "Baseline-compared reflection audit",
+              "Database error leakage",
+              "Path parameter review"
+            ],
+            "status": "53 reflection, 43 DB error, 0 path finding(s)",
+            "severity": "High",
+            "cvss": 8.6
+          },
+          {
+            "category": "A06:2025 — Insecure Design",
+            "checks": [
+              "Anti-CSRF token presence",
+              "API surface exposure",
+              "Security controls baseline"
+            ],
+            "status": "Forms checked; review business logic controls",
+            "severity": "Low",
+            "cvss": 2.5
+          },
+          {
+            "category": "A07:2025 — Authentication Failures",
+            "checks": [
+              "Session cookie flags (HttpOnly/Secure/SameSite)",
+              "Cleartext auth exposure"
+            ],
+            "status": "Cookie flags checked",
+            "severity": "Low",
+            "cvss": 2
+          },
+          {
+            "category": "A08:2025 — Software or Data Integrity Failures",
+            "checks": [
+              "Subresource Integrity (SRI) on external scripts & stylesheets"
+            ],
+            "status": "No external scripts or stylesheets missing SRI detected",
+            "severity": "Low",
+            "cvss": 2
+          },
+          {
+            "category": "A09:2025 — Security Logging and Alerting Failures",
+            "checks": [
+              "Exposed log file check",
+              "Verbose error leakage"
+            ],
+            "status": "Verbose DB error leakage detected",
             "severity": "Medium",
             "cvss": 5.3
           },
           {
-            "category": "A05:2021 \u2014 Security Misconfiguration",
+            "category": "A10:2025 — Mishandling of Exceptional Conditions",
             "checks": [
-              "Sensitive file exposure",
-              "Debug mode",
-              "Error verbosity",
-              "Default configs"
+              "Stack-trace disclosure",
+              "Unhandled HTTP 5xx responses",
+              "Database exception leaks"
             ],
-            "status": "Exposed: ['/phpinfo.php']",
+            "status": "43 unhandled DB error response(s)",
             "severity": "High",
-            "cvss": 7.5
-          },
-          {
-            "category": "A06:2021 \u2014 Vulnerable & Outdated Components",
-            "checks": [
-              "Version fingerprinting",
-              "Component disclosure"
-            ],
-            "status": "Identified: Server: Apache/2.2.8 (Ubuntu) DAV/2, Platform: PHP/5.2.4-2ubuntu5.10",
-            "severity": "Medium",
-            "cvss": 5.5
-          },
-          {
-            "category": "A07:2021 \u2014 Identification & Authentication Failures",
-            "checks": [
-              "Brute force protection",
-              "CAPTCHA",
-              "Account lockout",
-              "Default credentials"
-            ],
-            "status": "Auth endpoints checked",
-            "severity": "Low",
-            "cvss": 2.0
-          },
-          {
-            "category": "A08:2021 \u2014 Software & Data Integrity Failures",
-            "checks": [
-              "Subresource Integrity (SRI)",
-              "External script validation"
-            ],
-            "status": "SRI check passed",
-            "severity": "Low",
-            "cvss": 1.0
-          },
-          {
-            "category": "A09:2021 \u2014 Security Logging & Monitoring Failures",
-            "checks": [
-              "Verbose errors",
-              "Stack trace exposure",
-              "Log files"
-            ],
-            "status": "No verbose errors detected",
-            "severity": "Low",
-            "cvss": 2.0
-          },
-          {
-            "category": "A10:2021 \u2014 Server-Side Request Forgery (SSRF)",
-            "checks": [
-              "URL parameters",
-              "Redirect params",
-              "Webhook endpoints"
-            ],
-            "status": "No obvious SSRF parameters",
-            "severity": "Medium",
-            "cvss": 3.5
+            "cvss": 6.1
           }
         ]
       }
@@ -3336,7 +3344,7 @@
         },
         {
           "type": "HTTPS Not Available",
-          "description": "Port 443 refused \u2014 no HTTPS",
+          "description": "Port 443 refused — no HTTPS",
           "severity": "High",
           "cvss": 7.5,
           "remediation": "Enable HTTPS with a valid SSL/TLS certificate."
@@ -3344,7 +3352,7 @@
         {
           "type": "Missing Security Header",
           "header": "x-frame-options",
-          "description": "Missing X-Frame-Options \u2014 Clickjacking attack possible",
+          "description": "Missing X-Frame-Options — Clickjacking attack possible",
           "severity": "Medium",
           "cvss": 4.3,
           "remediation": "Add: X-Frame-Options: DENY or SAMEORIGIN"
@@ -3354,7 +3362,7 @@
           "header": "server",
           "description": "server reveals: Apache/2.2.8 (Ubuntu) DAV/2",
           "severity": "Low",
-          "cvss": 2.0,
+          "cvss": 2,
           "remediation": "Remove or obscure the server header"
         }
       ],
@@ -3372,25 +3380,25 @@
           "vuln": "SQL Injection (Error-Based)",
           "poc": "Inject [page] at http://192.168.0.122/mutillidae/index.php?page=home.php: ' AND (SELECT * FROM (SELECT COUNT(*),CONCAT(VERSION(),FLOOR(RAND(0)*2))x FROM information_schema.tables GROUP BY x)a)--",
           "impact": "Full database dump, auth bypass, RCE via INTO OUTFILE",
-          "note": "Simulated PoC \u2014 authorized lab use only"
+          "note": "Simulated PoC — authorized lab use only"
         },
         {
           "vuln": "Local File Inclusion / Path Traversal",
           "poc": "http://192.168.0.122/mutillidae/index.php?page=home.php [page]=../../../etc/passwd",
           "impact": "System file disclosure, config exposure, potential RCE via log poisoning",
-          "note": "Simulated PoC \u2014 authorized lab use only"
+          "note": "Simulated PoC — authorized lab use only"
         },
         {
           "vuln": "Reflected XSS",
           "poc": "Inject into [page] at http://192.168.0.122/mutillidae/index.php?page=home.php: <script>alert(1)</script>",
           "impact": "Session hijacking, credential theft, defacement, malware distribution",
-          "note": "Simulated PoC \u2014 authorized lab use only"
+          "note": "Simulated PoC — authorized lab use only"
         },
         {
           "vuln": "DOM-Based XSS (Potential)",
           "poc": "Inject into [N/A (client-side)] at http://192.168.0.122/phpMyAdmin: N/A",
           "impact": "Session hijacking, credential theft, defacement, malware distribution",
-          "note": "Simulated PoC \u2014 authorized lab use only"
+          "note": "Simulated PoC — authorized lab use only"
         }
       ],
       "remediation_priority": [
@@ -4329,8 +4337,8 @@
       "finding": "Information Disclosure via Header",
       "priority": "Low",
       "recommendation": "Remove or obscure the server header",
-      "cvss": 2.0
+      "cvss": 2
     }
   ],
-  "conclusion": "The automated VAPT assessment of '192.168.0.122' has been completed. The target demonstrates a Critical overall security posture. Key areas requiring immediate attention include: 83 critical vulnerabilities and 54 high-severity issues. It is recommended that the development and security teams prioritize remediation of critical and high-severity findings before re-assessment. A follow-up pentest is advised after remediation to validate that all identified vulnerabilities have been resolved. All testing was performed in a controlled, authorized manner following ethical security research practices."
+  "conclusion": "The automated security assessment of '192.168.0.122' has completed with an overall risk rating of Critical. Immediate attention is advised for 83 critical and 54 high-severity findings, followed by validation re-testing once remediations are deployed."
 }

@@ -1,8 +1,5 @@
-{% extends "base.html" %}
-{% block title %}Login — VAPT Scanner{% endblock %}
-{% block body_class %}auth-page{% endblock %}
+<%- include('partials/header', { title: 'Login — VAPT Scanner', bodyClass: 'auth-page', hideMainFlash: true }) %>
 
-{% block content %}
 <div class="auth-container">
     <div class="auth-card">
         <div class="auth-header">
@@ -11,15 +8,14 @@
             <p class="auth-subtitle">Advanced Security Assessment Platform</p>
         </div>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+        <% if (messages && messages.length > 0) { %>
+            <% messages.forEach(function(msg) { %>
+                <div class="alert alert-<%= msg.category %>"><%= msg.message %></div>
+            <% }); %>
+        <% } %>
 
-        <form class="auth-form" method="POST" action="{{ url_for('login') }}" id="loginForm">
+        <form class="auth-form" method="POST" action="/login" id="loginForm">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <div class="form-group">
                 <label class="form-label" for="username">Username</label>
                 <input class="form-input" type="text" id="username" name="username"
@@ -34,18 +30,11 @@
         </form>
 
         <div class="auth-links">
-            <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+            <a href="/forgot-password">Forgot Password?</a>
             <span class="divider">|</span>
-            <a href="{{ url_for('register') }}">Create Account</a>
-        </div>
-
-        <div class="demo-credentials">
-            <p><strong>Demo Admin:</strong> admin / Admin@1234</p>
+            <a href="/register">Create Account</a>
         </div>
     </div>
 </div>
-{% endblock %}
 
-{% block extra_js %}
-<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
-{% endblock %}
+<%- include('partials/footer', { extraJs: '/static/js/auth.js' }) %>

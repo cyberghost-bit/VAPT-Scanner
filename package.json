@@ -1,0 +1,22 @@
+{
+  "name": "vapt-scanner",
+  "version": "1.0.0",
+  "description": "Advanced Vulnerability Assessment and Penetration Testing (VAPT) web application migrated from Python Flask to Node.js Express + EJS.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check lib/database.js && node --check lib/scanner.js && node --check lib/reportGenerator.js",
+    "lint": "node --check server.js && node --check lib/database.js && node --check lib/scanner.js && node --check lib/reportGenerator.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "pdfkit": "^0.21.0"
+  }
+}

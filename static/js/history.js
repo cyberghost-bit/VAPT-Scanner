@@ -10,9 +10,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
             var row = this.closest('tr');
 
-            fetch('/scan/' + scanId + '/delete', {
+            var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+            fetch('/scan/' + encodeURIComponent(scanId) + '/delete', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' }
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
             })
             .then(function (resp) { return resp.json(); })
             .then(function (data) {

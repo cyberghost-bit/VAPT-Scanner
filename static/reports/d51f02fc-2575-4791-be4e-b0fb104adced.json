@@ -1,0 +1,928 @@
+{
+  "report_metadata": {
+    "title": "VAPT Assessment Report",
+    "scan_id": "d51f02fc-2575-4791-be4e-b0fb104adced",
+    "target": "https://www.rivedix.com",
+    "generated_at": "2026-12-23 14:06:33",
+    "tool": "Advanced VAPT Scanner v2.0",
+    "classification": "CONFIDENTIAL"
+  },
+  "executive_summary": {
+    "overview": "An automated defensive security assessment was conducted against the target 'https://www.rivedix.com'. The assessment identified 7 security finding(s), comprising 0 Critical, 1 High, 3 Medium, and 3 Low severity issues. Based on weighted severity scoring and OWASP Top 10 (2025) risk evaluation, the overall risk rating is High. Stakeholders should prioritize remediation of Critical and High severity findings before addressing lower-risk hardening items.",
+    "risk": "High",
+    "total_findings": 7,
+    "severity_counts": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 3,
+      "Low": 3,
+      "Info": 0
+    }
+  },
+  "scope": {
+    "target": "https://www.rivedix.com",
+    "scan_type": "Automated Security Assessment",
+    "phases": [
+      "Reconnaissance",
+      "Enumeration",
+      "Vulnerability & Config Audit",
+      "Analysis"
+    ]
+  },
+  "methodology": {
+    "approach": "Authorized Black-Box Security Audit",
+    "standards": [
+      "OWASP Top 10 (2025)",
+      "PTES",
+      "NIST SP 800-115"
+    ],
+    "phases": {
+      "recon": "Technology fingerprinting, crawling, subdomain DNS lookup, path discovery",
+      "enum": "Port status checks, banner inspection, OS hinting",
+      "vuln": "Reflection checks, DB error leakage, header/CSP/CORS/cookie audits, TLS checks",
+      "analysis": "CVSS scoring, risk classification, dynamic OWASP mapping, remediation priority"
+    }
+  },
+  "findings": {
+    "reconnaissance": {
+      "technologies": {
+        "server": "Vercel",
+        "cms": "",
+        "frameworks": [
+          "Next.js"
+        ],
+        "languages": [
+          "Node.js"
+        ],
+        "headers": {
+          "age": "14",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-encoding": "gzip",
+          "content-type": "text/html; charset=utf-8",
+          "date": "Wed, 23 Dec 2026 14:05:54 GMT",
+          "etag": "W/\"14zptumz07j6q5h\"",
+          "server": "Vercel",
+          "strict-transport-security": "max-age=63072000",
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+          "x-matched-path": "/",
+          "x-nextjs-prerender": "1",
+          "x-nextjs-stale-time": "300",
+          "x-powered-by": "Next.js",
+          "x-vercel-cache": "HIT",
+          "x-vercel-id": "hkg1::iad1::wcpct-1798034769738-1fc5d966364c",
+          "connection": "close",
+          "transfer-encoding": "chunked"
+        },
+        "interesting_headers": {
+          "x-frame-options": "MISSING",
+          "content-security-policy": "MISSING",
+          "x-xss-protection": "MISSING",
+          "strict-transport-security": "max-age=63072000",
+          "x-content-type-options": "MISSING",
+          "referrer-policy": "MISSING",
+          "permissions-policy": "MISSING"
+        },
+        "powered_by": "Next.js",
+        "cookie_flags": {
+          "httponly": false,
+          "secure": false,
+          "samesite": false
+        }
+      },
+      "crawl": {
+        "links": [
+          "https://www.rivedix.com/_next/static/media/47fe1b7cd6e6ed85-s.p.0~mcdl10zdfb3.woff2",
+          "https://www.rivedix.com/_next/static/media/829ba4228c966254-s.p.0ub.k0om~_-xi.woff2",
+          "https://www.rivedix.com/_next/static/media/8e6fa89aa22d24ec-s.p.0uvzar8hswo3p.woff2",
+          "https://www.rivedix.com/_next/static/media/a218039a3287bcfd-s.p.17-1enzs_j91b.woff2",
+          "https://www.rivedix.com/_next/static/media/c875c6f5d3e977ac-s.p.0g_ng0t~d_b9n.woff2",
+          "https://www.rivedix.com/_next/static/media/e2334d715941921e-s.p.12skym0rqknxy.woff2",
+          "https://www.rivedix.com/rivedix-website-logo.svg",
+          "https://www.rivedix.com/_next/static/chunks/0c7dmc3c7lx38.css",
+          "https://www.rivedix.com/_next/static/chunks/0db5n~wk6t56g.js",
+          "https://www.rivedix.com/",
+          "https://www.rivedix.com/favicon.ico?favicon.14mipkv589uok.ico",
+          "https://www.rivedix.com/favicon.ico",
+          "https://www.rivedix.com/favicon-16x16.png",
+          "https://www.rivedix.com/favicon-32x32.png",
+          "https://www.rivedix.com/apple-touch-icon.png",
+          "https://www.rivedix.com/site.webmanifest",
+          "https://www.rivedix.com/scan",
+          "https://www.rivedix.com/services",
+          "https://www.rivedix.com/contact",
+          "https://www.rivedix.com/about",
+          "https://www.rivedix.com/careers",
+          "https://www.rivedix.com/gallery",
+          "https://www.rivedix.com/blog",
+          "https://www.rivedix.com/partner",
+          "https://www.rivedix.com/privacy-policy",
+          "https://www.rivedix.com/terms-and-conditions",
+          "https://www.rivedix.com/sitemap.xml",
+          "https://www.rivedix.com/contact?service=cybersecurity",
+          "https://www.rivedix.com/contact?service=data-privacy",
+          "https://www.rivedix.com/contact?service=ai-governance",
+          "https://www.rivedix.com/contact?service=automotive",
+          "https://www.rivedix.com/contact?service=grc",
+          "https://www.rivedix.com/contact?service=vciso",
+          "https://www.rivedix.com/contact?service=resilience",
+          "https://www.rivedix.com/blog/rivedix-enterprise-cybersecurity-practitioner-program-mit-wpu%20%20Excerpt",
+          "https://www.rivedix.com/blog/cybersecurity-certifications-paywall-to-entry",
+          "https://www.rivedix.com/blog/india-gccs-weakest-link-global-cybersecurity",
+          "https://www.rivedix.com/blog/building-ciso-dashboard-what-really-matters",
+          "https://www.rivedix.com/blog/celebrating-excellence-recognizing-outstanding-talent-at-rivedix",
+          "https://www.rivedix.com/blog/why-growing-businesses-need-a-vciso-before-a-full-time-ciso"
+        ],
+        "forms": [
+          {
+            "action": "https://www.rivedix.com/contact",
+            "method": "GET",
+            "inputs": [
+              {
+                "name": "contact_by_fax",
+                "value": ""
+              }
+            ],
+            "source_url": "https://www.rivedix.com/contact"
+          },
+          {
+            "action": "https://www.rivedix.com/contact?service=cybersecurity",
+            "method": "GET",
+            "inputs": [
+              {
+                "name": "contact_by_fax",
+                "value": ""
+              }
+            ],
+            "source_url": "https://www.rivedix.com/contact?service=cybersecurity"
+          },
+          {
+            "action": "https://www.rivedix.com/contact?service=data-privacy",
+            "method": "GET",
+            "inputs": [
+              {
+                "name": "contact_by_fax",
+                "value": ""
+              }
+            ],
+            "source_url": "https://www.rivedix.com/contact?service=data-privacy"
+          },
+          {
+            "action": "https://www.rivedix.com/contact?service=ai-governance",
+            "method": "GET",
+            "inputs": [
+              {
+                "name": "contact_by_fax",
+                "value": ""
+              }
+            ],
+            "source_url": "https://www.rivedix.com/contact?service=ai-governance"
+          },
+          {
+            "action": "https://www.rivedix.com/contact?service=automotive",
+            "method": "GET",
+            "inputs": [
+              {
+                "name": "contact_by_fax",
+                "value": ""
+              }
+            ],
+            "source_url": "https://www.rivedix.com/contact?service=automotive"
+          },
+          {
+            "action": "https://www.rivedix.com/contact?service=grc",
+            "method": "GET",
+            "inputs": [
+              {
+                "name": "contact_by_fax",
+                "value": ""
+              }
+            ],
+            "source_url": "https://www.rivedix.com/contact?service=grc"
+          },
+          {
+            "action": "https://www.rivedix.com/contact?service=vciso",
+            "method": "GET",
+            "inputs": [
+              {
+                "name": "contact_by_fax",
+                "value": ""
+              }
+            ],
+            "source_url": "https://www.rivedix.com/contact?service=vciso"
+          },
+          {
+            "action": "https://www.rivedix.com/contact?service=resilience",
+            "method": "GET",
+            "inputs": [
+              {
+                "name": "contact_by_fax",
+                "value": ""
+              }
+            ],
+            "source_url": "https://www.rivedix.com/contact?service=resilience"
+          },
+          {
+            "action": "https://www.rivedix.com/partner",
+            "method": "GET",
+            "inputs": [
+              {
+                "name": "contact_by_fax",
+                "value": ""
+              }
+            ],
+            "source_url": "https://www.rivedix.com/partner"
+          }
+        ],
+        "pages_crawled": 33,
+        "param_urls": {
+          "https://www.rivedix.com/favicon.ico?favicon.14mipkv589uok.ico": [
+            "favicon.14mipkv589uok.ico"
+          ],
+          "https://www.rivedix.com/contact?service=cybersecurity": [
+            "service"
+          ],
+          "https://www.rivedix.com/contact?service=data-privacy": [
+            "service"
+          ],
+          "https://www.rivedix.com/contact?service=ai-governance": [
+            "service"
+          ],
+          "https://www.rivedix.com/contact?service=automotive": [
+            "service"
+          ],
+          "https://www.rivedix.com/contact?service=grc": [
+            "service"
+          ],
+          "https://www.rivedix.com/contact?service=vciso": [
+            "service"
+          ],
+          "https://www.rivedix.com/contact?service=resilience": [
+            "service"
+          ]
+        }
+      },
+      "subdomains": {
+        "found": [
+          {
+            "subdomain": "www.rivedix.com",
+            "ip": "216.198.79.1",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "ftp.rivedix.com",
+            "ip": "64.29.17.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "mail.rivedix.com",
+            "ip": "64.29.17.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "api.rivedix.com",
+            "ip": "216.198.79.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "admin.rivedix.com",
+            "ip": "216.198.79.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "staging.rivedix.com",
+            "ip": "64.29.17.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "dev.rivedix.com",
+            "ip": "216.198.79.1",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "portal.rivedix.com",
+            "ip": "216.198.79.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "test.rivedix.com",
+            "ip": "64.29.17.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "blog.rivedix.com",
+            "ip": "64.29.17.1",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "vpn.rivedix.com",
+            "ip": "64.29.17.1",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "app.rivedix.com",
+            "ip": "216.198.79.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "shop.rivedix.com",
+            "ip": "64.29.17.1",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "secure.rivedix.com",
+            "ip": "64.29.17.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "auth.rivedix.com",
+            "ip": "216.198.79.65",
+            "status": "resolved"
+          },
+          {
+            "subdomain": "cdn.rivedix.com",
+            "ip": "64.29.17.65",
+            "status": "resolved"
+          }
+        ],
+        "checked": 16,
+        "base_domain": "rivedix.com"
+      },
+      "directories": {
+        "found": [
+          {
+            "path": "wp-login.php",
+            "url": "https://www.rivedix.com/wp-login.php",
+            "status": 403,
+            "size": 7655,
+            "interesting": true,
+            "directory_listing": false
+          },
+          {
+            "path": "wp-admin",
+            "url": "https://www.rivedix.com/wp-admin",
+            "status": 403,
+            "size": 7655,
+            "interesting": true,
+            "directory_listing": false
+          },
+          {
+            "path": "sitemap.xml",
+            "url": "https://www.rivedix.com/sitemap.xml",
+            "status": 200,
+            "size": 3110,
+            "interesting": true,
+            "directory_listing": false
+          },
+          {
+            "path": "robots.txt",
+            "url": "https://www.rivedix.com/robots.txt",
+            "status": 200,
+            "size": 133,
+            "interesting": true,
+            "directory_listing": false
+          },
+          {
+            "path": "phpinfo.php",
+            "url": "https://www.rivedix.com/phpinfo.php",
+            "status": 403,
+            "size": 7655,
+            "interesting": true,
+            "directory_listing": false
+          }
+        ],
+        "total_checked": 26,
+        "interesting": [
+          {
+            "path": "wp-login.php",
+            "url": "https://www.rivedix.com/wp-login.php",
+            "status": 403,
+            "size": 7655,
+            "interesting": true,
+            "directory_listing": false
+          },
+          {
+            "path": "wp-admin",
+            "url": "https://www.rivedix.com/wp-admin",
+            "status": 403,
+            "size": 7655,
+            "interesting": true,
+            "directory_listing": false
+          },
+          {
+            "path": "sitemap.xml",
+            "url": "https://www.rivedix.com/sitemap.xml",
+            "status": 200,
+            "size": 3110,
+            "interesting": true,
+            "directory_listing": false
+          },
+          {
+            "path": "robots.txt",
+            "url": "https://www.rivedix.com/robots.txt",
+            "status": 200,
+            "size": 133,
+            "interesting": true,
+            "directory_listing": false
+          },
+          {
+            "path": "phpinfo.php",
+            "url": "https://www.rivedix.com/phpinfo.php",
+            "status": 403,
+            "size": 7655,
+            "interesting": true,
+            "directory_listing": false
+          }
+        ]
+      }
+    },
+    "enumeration": {
+      "ports": {
+        "host": "www.rivedix.com",
+        "ip": "64.29.17.1",
+        "open": [],
+        "closed": [
+          21,
+          22,
+          23,
+          25,
+          53,
+          80,
+          110,
+          139,
+          143,
+          443,
+          445,
+          3000,
+          3306,
+          3389,
+          5000,
+          5432,
+          5900,
+          6379,
+          8000,
+          8080,
+          8443,
+          9200,
+          27017
+        ],
+        "total_scanned": 23
+      },
+      "services": {},
+      "os_detection": {
+        "os": "Unknown",
+        "confidence": "Low",
+        "hints": []
+      }
+    },
+    "vulnerabilities": {
+      "xss": {
+        "findings": [],
+        "payloads_tested": 8,
+        "targets_tested": 8,
+        "total_found": 0
+      },
+      "sqli": {
+        "findings": [],
+        "payloads_tested": 8,
+        "targets_tested": 8,
+        "total_found": 0
+      },
+      "lfi": {
+        "findings": [],
+        "targets_tested": 0,
+        "total_found": 0
+      },
+      "idor": {
+        "findings": [],
+        "patterns_tested": 0
+      },
+      "csrf": {
+        "findings": [],
+        "forms_checked": 9
+      },
+      "open_redirect": {
+        "findings": []
+      },
+      "headers": {
+        "findings": [
+          {
+            "type": "Missing Security Header",
+            "header": "x-frame-options",
+            "description": "Missing X-Frame-Options — clickjacking protection may be absent unless CSP frame-ancestors is set.",
+            "severity": "Medium",
+            "cvss": 4.3,
+            "remediation": "Add X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors)."
+          },
+          {
+            "type": "Missing Security Header",
+            "header": "content-security-policy",
+            "description": "Missing Content-Security-Policy — increases blast radius of script injection.",
+            "severity": "High",
+            "cvss": 6.1,
+            "remediation": "Implement Content-Security-Policy: default-src 'self'"
+          },
+          {
+            "type": "Missing Security Header",
+            "header": "x-content-type-options",
+            "description": "Missing X-Content-Type-Options — browsers may MIME-sniff responses.",
+            "severity": "Medium",
+            "cvss": 3.7,
+            "remediation": "Add: X-Content-Type-Options: nosniff"
+          },
+          {
+            "type": "Missing Security Header",
+            "header": "strict-transport-security",
+            "description": "Missing HSTS — clients may downgrade initial connections to plain HTTP.",
+            "severity": "Medium",
+            "cvss": 5.9,
+            "remediation": "Add: Strict-Transport-Security: max-age=31536000; includeSubDomains"
+          },
+          {
+            "type": "Missing Security Header",
+            "header": "referrer-policy",
+            "description": "Missing Referrer-Policy — sensitive URL paths may leak to third-party origins.",
+            "severity": "Low",
+            "cvss": 2.6,
+            "remediation": "Add: Referrer-Policy: strict-origin-when-cross-origin"
+          },
+          {
+            "type": "Missing Security Header",
+            "header": "permissions-policy",
+            "description": "Missing Permissions-Policy — browser features are not explicitly restricted.",
+            "severity": "Low",
+            "cvss": 2,
+            "remediation": "Add: Permissions-Policy: camera=(), microphone=(), geolocation=()"
+          },
+          {
+            "type": "Information Disclosure via Header",
+            "header": "server",
+            "description": "server discloses software details: Vercel",
+            "severity": "Low",
+            "cvss": 2,
+            "remediation": "Remove or obscure the server header in production."
+          }
+        ],
+        "headers_checked": 9
+      },
+      "ssl_tls": {
+        "info": {
+          "enabled": true,
+          "version": "TLSv1.3",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "cert_valid": true,
+          "cert_issuer": "Let's Encrypt",
+          "cert_expiry": "Feb 22 02:39:25 2027 GMT",
+          "cert_subject": "*.rivedix.com",
+          "days_remaining": 60,
+          "issues": []
+        },
+        "findings": []
+      },
+      "api_endpoints": {
+        "found": [
+          {
+            "url": "https://www.rivedix.com/api/",
+            "status": 403,
+            "is_json": false,
+            "size": 21269,
+            "note": "Protected (403)"
+          },
+          {
+            "url": "https://www.rivedix.com/api/v2/",
+            "status": 403,
+            "is_json": false,
+            "size": 21269,
+            "note": "Protected (403)"
+          },
+          {
+            "url": "https://www.rivedix.com/swagger.json",
+            "status": 403,
+            "is_json": false,
+            "size": 21269,
+            "note": "Protected (403)"
+          },
+          {
+            "url": "https://www.rivedix.com/api-docs",
+            "status": 403,
+            "is_json": false,
+            "size": 21269,
+            "note": "Protected (403)"
+          },
+          {
+            "url": "https://www.rivedix.com/api/health",
+            "status": 403,
+            "is_json": false,
+            "size": 21269,
+            "note": "Protected (403)"
+          },
+          {
+            "url": "https://www.rivedix.com/openapi.json",
+            "status": 403,
+            "is_json": false,
+            "size": 21269,
+            "note": "Protected (403)"
+          }
+        ],
+        "checked": 12
+      },
+      "owasp": {
+        "findings": [
+          {
+            "category": "A01:2025 — Broken Access Control",
+            "checks": [
+              "IDOR parameter hygiene",
+              "Sensitive path exposure",
+              "CORS policy",
+              "Open redirects",
+              "SSRF URL-parameter review"
+            ],
+            "status": "No obvious access control or SSRF indicators detected",
+            "severity": "Low",
+            "cvss": 2
+          },
+          {
+            "category": "A02:2025 — Security Misconfiguration",
+            "checks": [
+              "Security headers & CSP",
+              "HTTP methods (TRACE)",
+              "Directory listing",
+              "Exposed config/env paths"
+            ],
+            "status": "7 header/method finding(s)",
+            "severity": "High",
+            "cvss": 7.1
+          },
+          {
+            "category": "A03:2025 — Software Supply Chain Failures",
+            "checks": [
+              "Server & framework disclosure",
+              "CMS fingerprinting",
+              "Third-party script/style SRI"
+            ],
+            "status": "Disclosed: Vercel / Next.js",
+            "severity": "Medium",
+            "cvss": 4.3
+          },
+          {
+            "category": "A04:2025 — Cryptographic Failures",
+            "checks": [
+              "HTTPS enforcement",
+              "TLS protocol & expiry",
+              "HSTS directive audit",
+              "Secure cookie flags"
+            ],
+            "status": "1 HSTS finding(s)",
+            "severity": "Medium",
+            "cvss": 4.8
+          },
+          {
+            "category": "A05:2025 — Injection",
+            "checks": [
+              "Baseline-compared reflection audit",
+              "Database error leakage",
+              "Path parameter review"
+            ],
+            "status": "No injection indicators detected",
+            "severity": "Low",
+            "cvss": 1
+          },
+          {
+            "category": "A06:2025 — Insecure Design",
+            "checks": [
+              "Anti-CSRF token presence",
+              "API surface exposure",
+              "Security controls baseline"
+            ],
+            "status": "Forms checked; review business logic controls (6 API endpoint(s) found)",
+            "severity": "Low",
+            "cvss": 2.5
+          },
+          {
+            "category": "A07:2025 — Authentication Failures",
+            "checks": [
+              "Session cookie flags (HttpOnly/Secure/SameSite)",
+              "Cleartext auth exposure"
+            ],
+            "status": "Cookie flags checked",
+            "severity": "Low",
+            "cvss": 2
+          },
+          {
+            "category": "A08:2025 — Software or Data Integrity Failures",
+            "checks": [
+              "Subresource Integrity (SRI) on external scripts & stylesheets"
+            ],
+            "status": "No external scripts or stylesheets missing SRI detected",
+            "severity": "Low",
+            "cvss": 2
+          },
+          {
+            "category": "A09:2025 — Security Logging and Alerting Failures",
+            "checks": [
+              "Exposed log file check",
+              "Verbose error leakage"
+            ],
+            "status": "No exposed log files or verbose error leakage detected",
+            "severity": "Low",
+            "cvss": 2
+          },
+          {
+            "category": "A10:2025 — Mishandling of Exceptional Conditions",
+            "checks": [
+              "Stack-trace disclosure",
+              "Unhandled HTTP 5xx responses",
+              "Database exception leaks"
+            ],
+            "status": "No unhandled exceptions or stack traces detected",
+            "severity": "Low",
+            "cvss": 1.5
+          }
+        ]
+      }
+    },
+    "analysis": {
+      "vulnerabilities": [
+        {
+          "type": "Missing Security Header",
+          "header": "content-security-policy",
+          "description": "Missing Content-Security-Policy — increases blast radius of script injection.",
+          "severity": "High",
+          "cvss": 6.1,
+          "remediation": "Implement Content-Security-Policy: default-src 'self'"
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "x-frame-options",
+          "description": "Missing X-Frame-Options — clickjacking protection may be absent unless CSP frame-ancestors is set.",
+          "severity": "Medium",
+          "cvss": 4.3,
+          "remediation": "Add X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors)."
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "x-content-type-options",
+          "description": "Missing X-Content-Type-Options — browsers may MIME-sniff responses.",
+          "severity": "Medium",
+          "cvss": 3.7,
+          "remediation": "Add: X-Content-Type-Options: nosniff"
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "strict-transport-security",
+          "description": "Missing HSTS — clients may downgrade initial connections to plain HTTP.",
+          "severity": "Medium",
+          "cvss": 5.9,
+          "remediation": "Add: Strict-Transport-Security: max-age=31536000; includeSubDomains"
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "referrer-policy",
+          "description": "Missing Referrer-Policy — sensitive URL paths may leak to third-party origins.",
+          "severity": "Low",
+          "cvss": 2.6,
+          "remediation": "Add: Referrer-Policy: strict-origin-when-cross-origin"
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "permissions-policy",
+          "description": "Missing Permissions-Policy — browser features are not explicitly restricted.",
+          "severity": "Low",
+          "cvss": 2,
+          "remediation": "Add: Permissions-Policy: camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "type": "Information Disclosure via Header",
+          "header": "server",
+          "description": "server discloses software details: Vercel",
+          "severity": "Low",
+          "cvss": 2,
+          "remediation": "Remove or obscure the server header in production."
+        }
+      ],
+      "severity_counts": {
+        "Critical": 0,
+        "High": 1,
+        "Medium": 3,
+        "Low": 3,
+        "Info": 0
+      },
+      "risk_score": 22,
+      "overall_risk": "High",
+      "poc_examples": [],
+      "remediation_priority": [
+        {
+          "type": "Missing Security Header",
+          "header": "content-security-policy",
+          "description": "Missing Content-Security-Policy — increases blast radius of script injection.",
+          "severity": "High",
+          "cvss": 6.1,
+          "remediation": "Implement Content-Security-Policy: default-src 'self'"
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "x-frame-options",
+          "description": "Missing X-Frame-Options — clickjacking protection may be absent unless CSP frame-ancestors is set.",
+          "severity": "Medium",
+          "cvss": 4.3,
+          "remediation": "Add X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors)."
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "x-content-type-options",
+          "description": "Missing X-Content-Type-Options — browsers may MIME-sniff responses.",
+          "severity": "Medium",
+          "cvss": 3.7,
+          "remediation": "Add: X-Content-Type-Options: nosniff"
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "strict-transport-security",
+          "description": "Missing HSTS — clients may downgrade initial connections to plain HTTP.",
+          "severity": "Medium",
+          "cvss": 5.9,
+          "remediation": "Add: Strict-Transport-Security: max-age=31536000; includeSubDomains"
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "referrer-policy",
+          "description": "Missing Referrer-Policy — sensitive URL paths may leak to third-party origins.",
+          "severity": "Low",
+          "cvss": 2.6,
+          "remediation": "Add: Referrer-Policy: strict-origin-when-cross-origin"
+        },
+        {
+          "type": "Missing Security Header",
+          "header": "permissions-policy",
+          "description": "Missing Permissions-Policy — browser features are not explicitly restricted.",
+          "severity": "Low",
+          "cvss": 2,
+          "remediation": "Add: Permissions-Policy: camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "type": "Information Disclosure via Header",
+          "header": "server",
+          "description": "server discloses software details: Vercel",
+          "severity": "Low",
+          "cvss": 2,
+          "remediation": "Remove or obscure the server header in production."
+        }
+      ]
+    }
+  },
+  "risk_summary": {
+    "overall": "High",
+    "score": 22,
+    "counts": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 3,
+      "Low": 3,
+      "Info": 0
+    }
+  },
+  "remediation_recommendations": [
+    {
+      "finding": "Missing Security Header",
+      "priority": "High",
+      "recommendation": "Implement Content-Security-Policy: default-src 'self'",
+      "cvss": 6.1
+    },
+    {
+      "finding": "Missing Security Header",
+      "priority": "Medium",
+      "recommendation": "Add X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors).",
+      "cvss": 4.3
+    },
+    {
+      "finding": "Missing Security Header",
+      "priority": "Medium",
+      "recommendation": "Add: X-Content-Type-Options: nosniff",
+      "cvss": 3.7
+    },
+    {
+      "finding": "Missing Security Header",
+      "priority": "Medium",
+      "recommendation": "Add: Strict-Transport-Security: max-age=31536000; includeSubDomains",
+      "cvss": 5.9
+    },
+    {
+      "finding": "Missing Security Header",
+      "priority": "Low",
+      "recommendation": "Add: Referrer-Policy: strict-origin-when-cross-origin",
+      "cvss": 2.6
+    },
+    {
+      "finding": "Missing Security Header",
+      "priority": "Low",
+      "recommendation": "Add: Permissions-Policy: camera=(), microphone=(), geolocation=()",
+      "cvss": 2
+    },
+    {
+      "finding": "Information Disclosure via Header",
+      "priority": "Low",
+      "recommendation": "Remove or obscure the server header in production.",
+      "cvss": 2
+    }
+  ],
+  "conclusion": "The automated security assessment of 'https://www.rivedix.com' has completed with an overall risk rating of High. Immediate attention is advised for 0 critical and 1 high-severity findings, followed by validation re-testing once remediations are deployed."
+}

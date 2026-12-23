@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (viewResultsBtn) {
         viewResultsBtn.addEventListener('click', function () {
             if (currentScanId) {
-                window.location.href = '/scan/' + currentScanId + '/results';
+                window.location.href = '/scan/' + encodeURIComponent(currentScanId) + '/results';
             }
         });
     }
@@ -45,9 +45,16 @@ function startScan(target, scanType, wordlist) {
     launchBtn.disabled = true;
     launchBtn.textContent = '⏳ Initializing...';
 
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
     fetch('/scan/start', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
         body: JSON.stringify({ target: target, scan_type: scanType, wordlist: wordlist })
     })
     .then(function (resp) { return resp.json(); })

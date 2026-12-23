@@ -1,0 +1,456 @@
+<%- include('partials/header', { title: 'Scan Results — VAPT Scanner', extraCss: '/static/css/results.css', activePage: 'history' }) %>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">VAPT Report</h1>
+        <p class="page-subtitle">Target: <strong><%= scan.target %></strong> · <%= scan.created_at %></p>
+    </div>
+    <div class="header-actions">
+        <a href="/report/<%= scan.id %>/pdf" class="btn-danger">⬇ PDF Report</a>
+        <a href="/report/<%= scan.id %>/json" class="btn-secondary">⬇ JSON Report</a>
+        <a href="/scan" class="btn-primary">+ New Scan</a>
+    </div>
+</div>
+
+<%
+const analysis = results.analysis || {};
+const sc = analysis.severity_counts || {};
+const risk = analysis.overall_risk || 'Unknown';
+const tech = results.tech || {};
+const crawl = results.crawl || {};
+const dirs = results.dirs || {};
+const subs = results.subdomains || {};
+const ports = results.ports || {};
+const services = results.services || {};
+const osInfo = results.os || {};
+const headers = results.headers || {};
+const lfi = results.lfi || {};
+const csrf = results.csrf || {};
+const redir = results.open_redirect || {};
+const ssl = results.ssl || {};
+const sslInfo = ssl.info || {};
+const api = results.api || {};
+const owasp = results.owasp || {};
+%>
+
+<!-- Risk Overview -->
+<div class="risk-overview">
+    <div class="risk-badge risk-badge--<%= risk.toLowerCase() %>">
+        Overall Risk: <%= risk %>
+    </div>
+    <div class="sev-counts">
+        <div class="sev-count sev-count--critical">
+            <span class="count-num"><%= sc.Critical || 0 %></span>
+            <span class="count-label">Critical</span>
+        </div>
+        <div class="sev-count sev-count--high">
+            <span class="count-num"><%= sc.High || 0 %></span>
+            <span class="count-label">High</span>
+        </div>
+        <div class="sev-count sev-count--medium">
+            <span class="count-num"><%= sc.Medium || 0 %></span>
+            <span class="count-label">Medium</span>
+        </div>
+        <div class="sev-count sev-count--low">
+            <span class="count-num"><%= sc.Low || 0 %></span>
+            <span class="count-label">Low</span>
+        </div>
+    </div>
+</div>
+
+<!-- Tab Navigation -->
+<div class="results-tabs">
+    <button class="tab-btn active" data-tab="recon">Reconnaissance</button>
+    <button class="tab-btn" data-tab="enum">Enumeration</button>
+    <button class="tab-btn" data-tab="vulns">Vulnerabilities</button>
+    <button class="tab-btn" data-tab="owasp">OWASP</button>
+    <button class="tab-btn" data-tab="analysis">Analysis</button>
+</div>
+
+<!-- RECON TAB -->
+<div class="tab-content active" id="tab-recon">
+    <div class="result-section">
+        <h3 class="section-title">🔍 Technology Detection</h3>
+        <div class="info-grid">
+            <div class="info-item"><span class="info-label">Server</span><span class="info-value"><%= tech.server || 'Unknown' %></span></div>
+            <div class="info-item"><span class="info-label">Powered By</span><span class="info-value"><%= tech.powered_by || 'N/A' %></span></div>
+            <div class="info-item"><span class="info-label">CMS</span><span class="info-value"><%= tech.cms || 'Not detected' %></span></div>
+            <div class="info-item"><span class="info-label">Frameworks</span><span class="info-value"><%= (tech.frameworks && tech.frameworks.length) ? tech.frameworks.join(', ') : 'None' %></span></div>
+            <div class="info-item"><span class="info-label">Languages</span><span class="info-value"><%= (tech.languages && tech.languages.length) ? tech.languages.join(', ') : 'None' %></span></div>
+        </div>
+        <% if (tech.interesting_headers && Object.keys(tech.interesting_headers).length > 0) { %>
+        <h4 class="subsection-title">Security Headers Status</h4>
+        <div class="headers-grid">
+            <% Object.entries(tech.interesting_headers).forEach(function([header, value]) { %>
+            <div class="header-item <%= value === 'MISSING' ? 'header-item--missing' : 'header-item--present' %>">
+                <span class="header-name"><%= header %></span>
+                <span class="header-status"><%= value === 'MISSING' ? 'MISSING ✗' : 'PRESENT ✓' %></span>
+            </div>
+            <% }); %>
+        </div>
+        <% } %>
+    </div>
+
+    <div class="result-section">
+        <h3 class="section-title">🕷️ Web Crawler Results</h3>
+        <div class="meta-row">
+            <span class="meta-tag">Pages Crawled: <%= crawl.pages_crawled || 0 %></span>
+            <span class="meta-tag">Links Found: <%= (crawl.links || []).length %></span>
+            <span class="meta-tag">Forms Discovered: <%= (crawl.forms || []).length %></span>
+        </div>
+        <% if (crawl.links && crawl.links.length > 0) { %>
+        <div class="scroll-list">
+            <% crawl.links.slice(0, 15).forEach(function(link) { %>
+            <div class="list-item"><%= link %></div>
+            <% }); %>
+        </div>
+        <% } %>
+    </div>
+
+    <div class="result-section">
+        <h3 class="section-title">📁 Directory Fuzzing</h3>
+        <div class="meta-row">
+            <span class="meta-tag">Checked: <%= dirs.total_checked || 0 %></span>
+            <span class="meta-tag">Found: <%= (dirs.found || []).length %></span>
+            <span class="meta-tag warning-tag">Interesting: <%= (dirs.interesting || []).length %></span>
+        </div>
+        <% if (dirs.interesting && dirs.interesting.length > 0) { %>
+        <table class="data-table">
+            <thead><tr><th>Path</th><th>URL</th><th>Status</th></tr></thead>
+            <tbody>
+                <% dirs.interesting.forEach(function(d) { %>
+                <tr>
+                    <td><code><%= d.path %></code></td>
+                    <td class="url-cell"><%= d.url %></td>
+                    <td><span class="status-code status-<%= d.status %>"><%= d.status %></span></td>
+                </tr>
+                <% }); %>
+            </tbody>
+        </table>
+        <% } %>
+    </div>
+
+    <div class="result-section">
+        <h3 class="section-title">🌐 Subdomain Discovery</h3>
+        <p class="section-meta">Checked <%= subs.checked || 0 %> common subdomains for <%= subs.base_domain || '' %></p>
+        <% if (subs.found && subs.found.length > 0) { %>
+        <table class="data-table">
+            <thead><tr><th>Subdomain</th><th>IP Address</th><th>Status</th></tr></thead>
+            <tbody>
+                <% subs.found.forEach(function(s) { %>
+                <tr><td><%= s.subdomain %></td><td><%= s.ip %></td><td><span class="badge badge--completed"><%= s.status %></span></td></tr>
+                <% }); %>
+            </tbody>
+        </table>
+        <% } else { %>
+        <p class="muted">No subdomains resolved.</p>
+        <% } %>
+    </div>
+</div>
+
+<!-- ENUM TAB -->
+<div class="tab-content" id="tab-enum">
+    <div class="result-section">
+        <h3 class="section-title">🔌 Port Scan Results</h3>
+        <div class="info-grid">
+            <div class="info-item"><span class="info-label">Host</span><span class="info-value"><%= ports.host || 'N/A' %></span></div>
+            <div class="info-item"><span class="info-label">IP Address</span><span class="info-value"><%= ports.ip || 'N/A' %></span></div>
+            <div class="info-item"><span class="info-label">Ports Scanned</span><span class="info-value"><%= ports.total_scanned || 0 %></span></div>
+            <div class="info-item"><span class="info-label">Open Ports</span><span class="info-value danger-val"><%= (ports.open || []).length %></span></div>
+        </div>
+        <% if (ports.open && ports.open.length > 0) { %>
+        <div class="port-list">
+            <% ports.open.forEach(function(p) { %>
+            <span class="port-badge port-badge--open"><%= p %></span>
+            <% }); %>
+        </div>
+        <% } %>
+    </div>
+
+    <% if (Object.keys(services).length > 0) { %>
+    <div class="result-section">
+        <h3 class="section-title">⚙️ Service Enumeration & Banner Grabbing</h3>
+        <table class="data-table">
+            <thead><tr><th>Port</th><th>Service</th><th>Risk</th><th>Banner</th></tr></thead>
+            <tbody>
+                <% Object.entries(services).forEach(function([port, info]) { %>
+                <tr>
+                    <td><code><%= port %></code></td>
+                    <td><%= info.service %></td>
+                    <td><span class="severity-badge severity-<%= (info.risk || 'low').toLowerCase() %>"><%= info.risk %></span></td>
+                    <td class="banner-cell"><%= info.banner || '—' %></td>
+                </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+    <% } %>
+
+    <div class="result-section">
+        <h3 class="section-title">💻 OS Detection</h3>
+        <div class="info-grid">
+            <div class="info-item"><span class="info-label">OS Detected</span><span class="info-value"><%= osInfo.os || 'Unknown' %></span></div>
+            <div class="info-item"><span class="info-label">Confidence</span><span class="info-value"><%= osInfo.confidence || 'Low' %></span></div>
+        </div>
+        <% if (osInfo.hints && osInfo.hints.length > 0) { %>
+        <ul class="hints-list">
+            <% osInfo.hints.forEach(function(hint) { %>
+            <li><%= hint %></li>
+            <% }); %>
+        </ul>
+        <% } %>
+    </div>
+</div>
+
+<!-- VULNS TAB -->
+<div class="tab-content" id="tab-vulns">
+    <% [
+        { label: 'XSS Testing', key: 'xss', icon: '⚡' },
+        { label: 'SQL Injection', key: 'sqli', icon: '💉' },
+        { label: 'IDOR Testing', key: 'idor', icon: '🔓' }
+    ].forEach(function(section) {
+        const vdata = results[section.key] || {};
+        const vfindings = (vdata.findings || []).filter(function(f) { return f.severity !== 'Info'; });
+    %>
+    <div class="result-section">
+        <h3 class="section-title"><%= section.icon %> <%= section.label %></h3>
+        <% if (vfindings.length > 0) { %>
+            <% vfindings.forEach(function(f) { %>
+            <div class="vuln-card vuln-card--<%= (f.severity || 'low').toLowerCase() %>">
+                <div class="vuln-header">
+                    <span class="vuln-type"><%= f.type || 'Finding' %></span>
+                    <span class="severity-badge severity-<%= (f.severity || 'low').toLowerCase() %>">
+                        <%= f.severity || 'Low' %> | CVSS <%= f.cvss !== undefined ? f.cvss : 'N/A' %>
+                    </span>
+                </div>
+                <% if (f.url) { %><div class="vuln-detail"><strong>URL:</strong> <%= f.url %></div><% } %>
+                <% if (f.payload) { %><div class="vuln-detail"><strong>Payload:</strong> <code><%= f.payload %></code></div><% } %>
+                <% if (f.evidence) { %><div class="vuln-detail"><strong>Evidence:</strong> <%= f.evidence %></div><% } %>
+                <% if (f.parameter) { %><div class="vuln-detail"><strong>Parameter:</strong> <%= f.parameter %></div><% } %>
+                <% if (f.remediation) { %><div class="vuln-remediation">🔧 <%= f.remediation %></div><% } %>
+            </div>
+            <% }); %>
+        <% } else { %>
+            <p class="muted">No <%= section.label.toLowerCase() %> vulnerabilities detected.</p>
+        <% } %>
+    </div>
+    <% }); %>
+
+    <div class="result-section">
+        <h3 class="section-title">🛡️ Security Headers & Misconfigurations</h3>
+        <% if (headers.findings && headers.findings.length > 0) { %>
+            <% headers.findings.forEach(function(f) { %>
+            <div class="vuln-card vuln-card--<%= (f.severity || 'low').toLowerCase() %>">
+                <div class="vuln-header">
+                    <span class="vuln-type"><%= f.type %>: <code><%= f.header %></code></span>
+                    <span class="severity-badge severity-<%= (f.severity || 'low').toLowerCase() %>"><%= f.severity %> | CVSS <%= f.cvss !== undefined ? f.cvss : 'N/A' %></span>
+                </div>
+                <div class="vuln-detail"><%= f.description %></div>
+                <% if (f.remediation) { %><div class="vuln-remediation">🔧 <%= f.remediation %></div><% } %>
+            </div>
+            <% }); %>
+        <% } else { %>
+            <p class="muted">No security header misconfigurations detected.</p>
+        <% } %>
+    </div>
+
+    <div class="result-section">
+        <h3 class="section-title">📂 Local File Inclusion / Path Traversal</h3>
+        <div class="meta-row">
+            <span class="meta-tag">Targets Tested: <%= lfi.targets_tested || 0 %></span>
+            <span class="meta-tag <%= (lfi.total_found || 0) > 0 ? 'warning-tag' : '' %>">Found: <%= lfi.total_found || 0 %></span>
+        </div>
+        <% if (lfi.findings && lfi.findings.length > 0) { %>
+            <% lfi.findings.forEach(function(f) { %>
+            <div class="vuln-card vuln-card--<%= (f.severity || 'low').toLowerCase() %>">
+                <div class="vuln-header">
+                    <span class="vuln-type"><%= f.type || 'Finding' %></span>
+                    <span class="severity-badge severity-<%= (f.severity || 'low').toLowerCase() %>"><%= f.severity %> | CVSS <%= f.cvss !== undefined ? f.cvss : 'N/A' %></span>
+                </div>
+                <div class="vuln-detail"><strong>URL:</strong> <%= f.url %></div>
+                <div class="vuln-detail"><strong>Parameter:</strong> <%= f.parameter %></div>
+                <div class="vuln-detail"><strong>Payload:</strong> <code><%= f.payload %></code></div>
+                <div class="vuln-detail"><strong>Evidence:</strong> <%= f.evidence %></div>
+                <% if (f.remediation) { %><div class="vuln-remediation">🔧 <%= f.remediation %></div><% } %>
+            </div>
+            <% }); %>
+        <% } else { %>
+            <p class="muted">No LFI/Path Traversal vulnerabilities detected.</p>
+        <% } %>
+    </div>
+
+    <div class="result-section">
+        <h3 class="section-title">🔁 CSRF Vulnerabilities</h3>
+        <div class="meta-row">
+            <span class="meta-tag">POST Forms Checked: <%= csrf.forms_checked || 0 %></span>
+            <span class="meta-tag <%= (csrf.findings || []).length > 0 ? 'warning-tag' : '' %>">Found: <%= (csrf.findings || []).length %></span>
+        </div>
+        <% if (csrf.findings && csrf.findings.length > 0) { %>
+            <% csrf.findings.forEach(function(f) { %>
+            <div class="vuln-card vuln-card--<%= (f.severity || 'low').toLowerCase() %>">
+                <div class="vuln-header">
+                    <span class="vuln-type"><%= f.type %></span>
+                    <span class="severity-badge severity-<%= (f.severity || 'low').toLowerCase() %>"><%= f.severity %> | CVSS <%= f.cvss !== undefined ? f.cvss : 'N/A' %></span>
+                </div>
+                <div class="vuln-detail"><strong>URL:</strong> <%= f.url %></div>
+                <div class="vuln-detail"><strong>Evidence:</strong> <%= f.evidence %></div>
+                <% if (f.remediation) { %><div class="vuln-remediation">🔧 <%= f.remediation %></div><% } %>
+            </div>
+            <% }); %>
+        <% } else { %>
+            <p class="muted">No CSRF vulnerabilities detected.</p>
+        <% } %>
+    </div>
+
+    <% if (redir.findings && redir.findings.length > 0) { %>
+    <div class="result-section">
+        <h3 class="section-title">↪ Open Redirect</h3>
+        <% redir.findings.forEach(function(f) { %>
+        <div class="vuln-card vuln-card--<%= (f.severity || 'low').toLowerCase() %>">
+            <div class="vuln-header">
+                <span class="vuln-type"><%= f.type %></span>
+                <span class="severity-badge severity-<%= (f.severity || 'low').toLowerCase() %>"><%= f.severity %> | CVSS <%= f.cvss !== undefined ? f.cvss : 'N/A' %></span>
+            </div>
+            <div class="vuln-detail"><strong>URL:</strong> <%= f.url %></div>
+            <div class="vuln-detail"><strong>Parameter:</strong> <%= f.parameter %> | <strong>Payload:</strong> <code><%= f.payload %></code></div>
+            <div class="vuln-detail"><strong>Evidence:</strong> <%= f.evidence %></div>
+            <% if (f.remediation) { %><div class="vuln-remediation">🔧 <%= f.remediation %></div><% } %>
+        </div>
+        <% }); %>
+    </div>
+    <% } %>
+
+    <div class="result-section">
+        <h3 class="section-title">🔒 SSL/TLS Analysis</h3>
+        <div class="info-grid">
+            <div class="info-item"><span class="info-label">SSL Enabled</span><span class="info-value"><%= sslInfo.enabled ? 'Yes ✓' : 'No ✗' %></span></div>
+            <div class="info-item"><span class="info-label">Version</span><span class="info-value"><%= sslInfo.version || 'N/A' %></span></div>
+            <div class="info-item"><span class="info-label">Cipher</span><span class="info-value"><%= sslInfo.cipher || 'N/A' %></span></div>
+            <div class="info-item"><span class="info-label">Cert Valid</span><span class="info-value"><%= sslInfo.cert_valid ? 'Yes ✓' : 'No ✗' %></span></div>
+            <div class="info-item"><span class="info-label">Issuer</span><span class="info-value"><%= sslInfo.cert_issuer || 'N/A' %></span></div>
+            <div class="info-item"><span class="info-label">Expiry</span><span class="info-value"><%= sslInfo.cert_expiry || 'N/A' %></span></div>
+        </div>
+        <% if (ssl.findings && ssl.findings.length > 0) { %>
+            <% ssl.findings.forEach(function(f) { %>
+            <div class="vuln-card vuln-card--<%= (f.severity || 'low').toLowerCase() %>">
+                <div class="vuln-header">
+                    <span class="vuln-type"><%= f.type %></span>
+                    <span class="severity-badge severity-<%= (f.severity || 'low').toLowerCase() %>"><%= f.severity %> | CVSS <%= f.cvss !== undefined ? f.cvss : 'N/A' %></span>
+                </div>
+                <div class="vuln-detail"><%= f.description %></div>
+                <% if (f.remediation) { %><div class="vuln-remediation">🔧 <%= f.remediation %></div><% } %>
+            </div>
+            <% }); %>
+        <% } %>
+    </div>
+
+    <div class="result-section">
+        <h3 class="section-title">🔌 API Endpoint Discovery</h3>
+        <p class="section-meta">Checked <%= api.checked || 0 %> common API patterns</p>
+        <% if (api.found && api.found.length > 0) { %>
+        <table class="data-table">
+            <thead><tr><th>Endpoint</th><th>Status</th><th>JSON</th><th>Note</th></tr></thead>
+            <tbody>
+                <% api.found.forEach(function(ep) { %>
+                <tr>
+                    <td class="url-cell"><%= ep.url %></td>
+                    <td><span class="status-code status-<%= ep.status %>"><%= ep.status %></span></td>
+                    <td><%= ep.is_json ? '✓' : '✗' %></td>
+                    <td><%= ep.note %></td>
+                </tr>
+                <% }); %>
+            </tbody>
+        </table>
+        <% } else { %>
+        <p class="muted">No accessible API endpoints detected.</p>
+        <% } %>
+    </div>
+</div>
+
+<!-- OWASP TAB -->
+<div class="tab-content" id="tab-owasp">
+    <div class="result-section">
+        <h3 class="section-title">🛡️ OWASP Top 10 (2025) Assessment</h3>
+        <% if (owasp.findings && owasp.findings.length > 0) { %>
+            <% owasp.findings.forEach(function(f) { %>
+            <div class="owasp-card owasp-card--<%= (f.severity || 'low').toLowerCase() %>">
+                <div class="owasp-header">
+                    <span class="owasp-category"><%= f.category %></span>
+                    <span class="severity-badge severity-<%= (f.severity || 'low').toLowerCase() %>">
+                        <%= f.severity %> | CVSS <%= f.cvss !== undefined ? f.cvss : 'N/A' %>
+                    </span>
+                </div>
+                <div class="owasp-checks">
+                    <% if (f.checks && f.checks.length > 0) { %>
+                    Checks performed: <%= f.checks.join(', ') %>
+                    <% } %>
+                </div>
+                <div class="owasp-status">Status: <%= f.status %></div>
+                <% if (f.url) { %><div class="owasp-status">URL: <%= f.url %></div><% } %>
+            </div>
+            <% }); %>
+        <% } else { %>
+            <p class="muted">No OWASP Top 10 findings recorded.</p>
+        <% } %>
+    </div>
+</div>
+
+<!-- ANALYSIS TAB -->
+<div class="tab-content" id="tab-analysis">
+    <div class="result-section">
+        <h3 class="section-title">📊 Vulnerability Analysis Summary</h3>
+        <div class="risk-score-box">
+            <div class="risk-score-num"><%= analysis.risk_score || 0 %></div>
+            <div class="risk-score-label">Risk Score</div>
+            <div class="risk-level risk-level--<%= risk.toLowerCase() %>"><%= risk %> Risk</div>
+        </div>
+    </div>
+
+    <% if (analysis.poc_examples && analysis.poc_examples.length > 0) { %>
+    <div class="result-section">
+        <h3 class="section-title">🔬 Exploitation Evidence (Simulated PoC)</h3>
+        <div class="warning-box">⚠️ All proof-of-concept demonstrations are simulated for academic purposes only.</div>
+        <% analysis.poc_examples.forEach(function(poc) { %>
+        <div class="poc-card">
+            <div class="poc-vuln"><%= poc.vuln %></div>
+            <div class="poc-command"><code><%= poc.poc %></code></div>
+            <div class="poc-impact"><strong>Impact:</strong> <%= poc.impact %></div>
+            <div class="poc-note"><%= poc.note %></div>
+        </div>
+        <% }); %>
+    </div>
+    <% } %>
+
+    <% if (analysis.remediation_priority && analysis.remediation_priority.length > 0) { %>
+    <div class="result-section">
+        <h3 class="section-title">🔧 Priority Remediation Recommendations</h3>
+        <% analysis.remediation_priority.forEach(function(v) { %>
+        <div class="remediation-item">
+            <span class="severity-badge severity-<%= (v.severity || 'low').toLowerCase() %>"><%= v.severity || 'Low' %></span>
+            <span class="rem-type"><%= v.type || v.header || 'Finding' %></span>
+            <% if (v.remediation) { %>
+            <div class="rem-action">→ <%= v.remediation %></div>
+            <% } %>
+        </div>
+        <% }); %>
+    </div>
+    <% } %>
+
+    <div class="result-section">
+        <h3 class="section-title">📥 Download Full Reports</h3>
+        <div class="download-grid">
+            <a href="/report/<%= scan.id %>/pdf" class="download-card">
+                <div class="dl-icon">📄</div>
+                <div class="dl-label">PDF Report</div>
+                <div class="dl-desc">Formatted professional report</div>
+            </a>
+            <a href="/report/<%= scan.id %>/json" class="download-card">
+                <div class="dl-icon">📋</div>
+                <div class="dl-label">JSON Report</div>
+                <div class="dl-desc">Raw structured data</div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer', { extraJs: '/static/js/results.js' }) %>

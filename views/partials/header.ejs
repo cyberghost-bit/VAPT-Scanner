@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+    <title><%= typeof title !== 'undefined' ? title : 'VAPT Scanner' %></title>
+    <link rel="stylesheet" href="/static/css/main.css">
+    <% if (typeof extraCss !== 'undefined' && extraCss) { %>
+    <link rel="stylesheet" href="<%= extraCss %>">
+    <% } %>
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+
+<% if (session && session.user_id) { %>
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-logo">⚡</span>
+        <span class="nav-title">VAPT Scanner</span>
+    </div>
+    <ul class="nav-links">
+        <li><a href="/dashboard" class="<%= activePage === 'dashboard' ? 'active' : '' %>">
+            Dashboard
+        </a></li>
+        <li><a href="/scan" class="<%= activePage === 'scan' ? 'active' : '' %>">
+            New Scan
+        </a></li>
+        <li><a href="/history" class="<%= activePage === 'history' ? 'active' : '' %>">
+            History
+        </a></li>
+        <li><a href="/help" class="<%= activePage === 'help' ? 'active' : '' %>">
+            Help
+        </a></li>
+    </ul>
+    <div class="nav-user">
+        <span class="user-badge"><%= session.username %></span>
+        <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+</nav>
+<% } %>
+
+<main class="main-content">
+    <% if (!(typeof hideMainFlash !== 'undefined' && hideMainFlash) && messages && messages.length > 0) { %>
+        <% messages.forEach(function(msg) { %>
+            <div class="alert alert-<%= msg.category %>"><%= msg.message %></div>
+        <% }); %>
+    <% } %>
