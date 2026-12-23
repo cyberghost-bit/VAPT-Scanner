@@ -100,32 +100,6 @@ See `.env.example`:
 
 ---
 
-## Project Structure
-
-```
-├── server.js               # Express server, security middleware & routes
-├── lib/
-│   ├── database.js         # In-memory user/scan store & lockout tracker
-│   ├── scanner.js          # Defensive assessment & target validation engine
-│   └── reportGenerator.js  # PDF (pdfkit) & JSON report generator
-├── views/
-│   ├── partials/           # Shared EJS header & footer
-│   ├── login.ejs
-│   ├── register.ejs
-│   ├── forgot_password.ejs
-│   ├── dashboard.ejs
-│   ├── scan.ejs
-│   ├── results.ejs
-│   ├── history.ejs
-│   └── help.ejs
-├── static/
-│   ├── css/                # Application styles
-│   ├── js/                 # Vanilla JS interactions (CSRF-aware)
-│   └── reports/            # Generated PDF & JSON reports
-├── .env.example
-└── package.json
-```
-
 ---
 
 ## Persistence Note
