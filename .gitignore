@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.local
+.aistudio/
+public/assets/aistudio/
+modules/__pycache__/
+*.log
+.DS_Store
