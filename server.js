@@ -748,16 +748,21 @@ async function sendAuthorizedReport(req, res, ext) {
     return res.status(404).json({ error: 'Report not found' });
   }
 
-  // Always regenerate PDFs on download so stale/legacy files are never served
-  if (ext === 'pdf') {
+  // Always regenerate PDFs on download so stale/legacy files are never served;
+  // also regenerate JSON if missing from disk.
+  if (ext === 'pdf' || (ext === 'json' && !fs.existsSync(safeFile))) {
     try {
       const parsedResults = scan.results ? normalizeAnalysisRisk(JSON.parse(scan.results)) : {};
       const reportGen = new ReportGenerator(scan.target, parsedResults, scanId);
       if (scan.created_at) reportGen.timestamp = scan.created_at;
-      await reportGen.generatePdf();
+      if (ext === 'pdf') {
+        await reportGen.generatePdf();
+      } else {
+        reportGen.generateJson();
+      }
     } catch (err) {
-      console.error('Live PDF generation error:', err.message);
-      return res.status(500).json({ error: 'Could not generate PDF report' });
+      console.error(`Live ${ext.toUpperCase()} generation error:`, err.message);
+      return res.status(500).json({ error: `Could not generate ${ext.toUpperCase()} report` });
     }
   }
 
@@ -765,16 +770,30 @@ async function sendAuthorizedReport(req, res, ext) {
     return res.status(404).json({ error: 'Report not found' });
   }
 
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-  res.setHeader('Pragma', 'no-cache');
-  res.setHeader('Expires', '0');
+  let fileBuffer;
+  try {
+    fileBuffer = fs.readFileSync(safeFile);
+  } catch (err) {
+    console.error(`Report read error (${ext}):`, err.message);
+    return res.status(500).json({ error: 'Could not read report file' });
+  }
+
   const filename = `VAPT_Report_${scanId.slice(0, 8)}.${ext}`;
-  return res.download(safeFile, filename, {
-    cacheControl: false,
-    lastModified: false,
-    etag: false,
-  });
+  const isInline = req.query.inline === '1' && ext === 'pdf';
+  const contentType = ext === 'pdf' ? 'application/pdf' : 'application/json; charset=utf-8';
+  const disposition = isInline ? 'inline' : 'attachment';
+
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Type', contentType);
+  res.setHeader(
+    'Content-Disposition',
+    `${disposition}; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`
+  );
+  res.setHeader('Content-Length', String(fileBuffer.length));
+  res.setHeader('Accept-Ranges', 'none');
+  // Use private revalidation instead of no-store/Pragma so Android & iOS download managers succeed
+  res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+  return res.status(200).end(fileBuffer);
 }
 
 app.get('/report/:scanId/pdf', requireAuthPage, (req, res) => sendAuthorizedReport(req, res, 'pdf'));

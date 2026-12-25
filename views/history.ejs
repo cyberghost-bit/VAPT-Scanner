@@ -39,8 +39,8 @@
                     <div class="action-cell">
                         <% if (scan.status === 'completed') { %>
                         <a href="/scan/<%= scan.id %>/results" class="btn-sm">View</a>
-                        <a href="/report/<%= scan.id %>/pdf" class="btn-sm btn-sm--danger">PDF</a>
-                        <a href="/report/<%= scan.id %>/json" class="btn-sm btn-sm--muted">JSON</a>
+                        <a href="/report/<%= scan.id %>/pdf" download="VAPT_Report_<%= scan.id.slice(0, 8) %>.pdf" class="btn-sm btn-sm--danger">PDF</a>
+                        <a href="/report/<%= scan.id %>/json" download="VAPT_Report_<%= scan.id.slice(0, 8) %>.json" class="btn-sm btn-sm--muted">JSON</a>
                         <% } %>
                         <button class="btn-sm btn-sm--delete" data-scan-id="<%= scan.id %>">Delete</button>
                     </div>

@@ -6,8 +6,8 @@
         <p class="page-subtitle">Target: <strong><%= scan.target %></strong> · <%= scan.created_at %></p>
     </div>
     <div class="header-actions">
-        <a href="/report/<%= scan.id %>/pdf" class="btn-danger">⬇ PDF Report</a>
-        <a href="/report/<%= scan.id %>/json" class="btn-secondary">⬇ JSON Report</a>
+        <a href="/report/<%= scan.id %>/pdf" download="VAPT_Report_<%= scan.id.slice(0, 8) %>.pdf" class="btn-danger">⬇ PDF Report</a>
+        <a href="/report/<%= scan.id %>/json" download="VAPT_Report_<%= scan.id.slice(0, 8) %>.json" class="btn-secondary">⬇ JSON Report</a>
         <a href="/scan" class="btn-primary">+ New Scan</a>
     </div>
 </div>
@@ -479,12 +479,12 @@ const allVulns = (Array.isArray(analysis.vulnerabilities) && analysis.vulnerabil
     <div class="result-section">
         <h3 class="section-title">📥 Download Full Reports</h3>
         <div class="download-grid">
-            <a href="/report/<%= scan.id %>/pdf" class="download-card">
+            <a href="/report/<%= scan.id %>/pdf" download="VAPT_Report_<%= scan.id.slice(0, 8) %>.pdf" class="download-card">
                 <div class="dl-icon">📄</div>
                 <div class="dl-label">PDF Report</div>
                 <div class="dl-desc">Formatted professional report</div>
             </a>
-            <a href="/report/<%= scan.id %>/json" class="download-card">
+            <a href="/report/<%= scan.id %>/json" download="VAPT_Report_<%= scan.id.slice(0, 8) %>.json" class="download-card">
                 <div class="dl-icon">📋</div>
                 <div class="dl-label">JSON Report</div>
                 <div class="dl-desc">Raw structured data</div>
