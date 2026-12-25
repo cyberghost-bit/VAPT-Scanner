@@ -97,7 +97,7 @@ function runPythonScanner(targetUrl, scanType, wordlist, onLog) {
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
+const HOST = process.env.HOST || '0.0.0.0';
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
