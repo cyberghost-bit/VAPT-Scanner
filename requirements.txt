@@ -1,0 +1,17 @@
+# VAPT Scanner — Python Requirements
+#
+# The Python 3 engine (app.py, modules/scanner.py, modules/security.py) uses
+# only the Python 3.10+ standard library. No third-party pip packages are
+# required, so `pip install -r requirements.txt` succeeds with zero downloads.
+#
+# Required Node.js web UI & PDF packages are declared in package.json and
+# installed automatically when launching with `python3 app.py` (or `npm install`):
+#   - bcryptjs
+#   - ejs
+#   - express
+#   - express-session
+#   - pdfkit
+#
+# Quick start:
+#   pip install -r requirements.txt   # optional (no external pip deps needed)
+#   python3 app.py                    # auto-installs Node deps and starts app

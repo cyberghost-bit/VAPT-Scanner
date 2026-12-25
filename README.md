@@ -9,14 +9,15 @@ A hardened, defensive Vulnerability Assessment and Penetration Testing (VAPT) we
 ## Quick Start
 
 ### Prerequisites
-- [Python](https://www.python.org/) **3.10+** (standard library only — zero `pip` installs needed)
-- [Node.js](https://nodejs.org/) **22+** (web UI & PDF dependencies install automatically on first run)
+- [Python](https://www.python.org/) **3.10+** (standard library only — `requirements.txt` included, zero external `pip` packages needed)
+- [Node.js](https://nodejs.org/) **22+** (web UI & PDF dependencies in `package.json` install automatically on first run)
 
 ### Clone & Launch
 
 ```bash
 git clone https://github.com/cyberghost-bit/VAPT-Scanner.git
 cd VAPT-Scanner
+pip install -r requirements.txt   # optional (no external pip deps required)
 python3 app.py
 ```
 
@@ -95,7 +96,7 @@ See `.env.example`:
 
 ### Phase 4 — Analysis & Reporting
 - Deduplicated findings sorted by severity and CVSS score
-- Weighted overall risk score (`Critical`, `High`, `Medium`, `Low`)
+- Overall risk rating anchored to highest detected severity (`Critical`, `High`, `Medium`, `Low`) alongside cumulative weighted risk score
 - Prioritized remediation checklist
 - Downloadable **PDF** report (formatted via `pdfkit` with cover page, severity summary cards, findings, OWASP matrix, and page footers) and **JSON** report
 

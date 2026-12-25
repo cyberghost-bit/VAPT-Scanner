@@ -33,28 +33,68 @@ const api = results.api || {};
 const owasp = results.owasp || {};
 %>
 
+<%
+const allVulns = (Array.isArray(analysis.vulnerabilities) && analysis.vulnerabilities.length > 0)
+    ? analysis.vulnerabilities
+    : ['xss', 'sqli', 'idor', 'headers', 'lfi', 'csrf', 'open_redirect', 'ssl', 'exposure', 'dns']
+        .reduce(function(acc, k) {
+            const list = (results[k] && Array.isArray(results[k].findings)) ? results[k].findings : [];
+            return acc.concat(list.filter(function(item) { return item && item.severity !== 'Info'; }));
+        }, []);
+%>
+
 <!-- Risk Overview -->
 <div class="risk-overview">
     <div class="risk-badge risk-badge--<%= risk.toLowerCase() %>">
         Overall Risk: <%= risk %>
     </div>
-    <div class="sev-counts">
-        <div class="sev-count sev-count--critical">
+    <div class="sev-counts" role="group" aria-label="Filter findings by severity">
+        <button type="button" class="sev-count sev-count--critical" data-severity="critical" aria-pressed="false" title="Show Critical findings">
             <span class="count-num"><%= sc.Critical || 0 %></span>
             <span class="count-label">Critical</span>
-        </div>
-        <div class="sev-count sev-count--high">
+        </button>
+        <button type="button" class="sev-count sev-count--high" data-severity="high" aria-pressed="false" title="Show High findings">
             <span class="count-num"><%= sc.High || 0 %></span>
             <span class="count-label">High</span>
-        </div>
-        <div class="sev-count sev-count--medium">
+        </button>
+        <button type="button" class="sev-count sev-count--medium" data-severity="medium" aria-pressed="false" title="Show Medium findings">
             <span class="count-num"><%= sc.Medium || 0 %></span>
             <span class="count-label">Medium</span>
-        </div>
-        <div class="sev-count sev-count--low">
+        </button>
+        <button type="button" class="sev-count sev-count--low" data-severity="low" aria-pressed="false" title="Show Low findings">
             <span class="count-num"><%= sc.Low || 0 %></span>
             <span class="count-label">Low</span>
+        </button>
+    </div>
+</div>
+
+<!-- Filtered Severity Findings (hidden until a severity count is clicked) -->
+<div class="result-section severity-filter-panel" id="severity-filter-panel" hidden>
+    <div class="severity-filter-header">
+        <h3 class="section-title" id="severity-filter-title">Findings</h3>
+        <button type="button" class="btn-secondary severity-filter-clear" id="severity-filter-clear">Clear Filter</button>
+    </div>
+    <div class="severity-filter-list" id="severity-filter-list">
+        <% allVulns.forEach(function(f) {
+            const fSev = String(f.severity || 'Low');
+            const fSevKey = fSev.toLowerCase();
+        %>
+        <div class="vuln-card vuln-card--<%= fSevKey %>" data-finding-severity="<%= fSevKey %>" hidden>
+            <div class="vuln-header">
+                <span class="vuln-type"><%= f.type || 'Finding' %><% if (f.header) { %>: <code><%= f.header %></code><% } %></span>
+                <span class="severity-badge severity-<%= fSevKey %>">
+                    <%= fSev %> | CVSS <%= f.cvss !== undefined ? f.cvss : 'N/A' %>
+                </span>
+            </div>
+            <% if (f.url) { %><div class="vuln-detail"><strong>URL:</strong> <%= f.url %></div><% } %>
+            <% if (f.parameter) { %><div class="vuln-detail"><strong>Parameter:</strong> <%= f.parameter %></div><% } %>
+            <% if (f.payload) { %><div class="vuln-detail"><strong>Payload:</strong> <code><%= f.payload %></code></div><% } %>
+            <% if (f.description) { %><div class="vuln-detail"><%= f.description %></div><% } %>
+            <% if (f.evidence) { %><div class="vuln-detail"><strong>Evidence:</strong> <%= f.evidence %></div><% } %>
+            <% if (f.remediation) { %><div class="vuln-remediation">🔧 <%= f.remediation %></div><% } %>
         </div>
+        <% }); %>
+        <p class="muted" id="severity-filter-empty" hidden>No findings detected for this severity level.</p>
     </div>
 </div>
 

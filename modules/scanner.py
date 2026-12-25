@@ -2243,11 +2243,11 @@ class VAPTScanner:
             counts[sev] += 1
             score += weights[sev]
 
-        if counts["Critical"] > 0 or score >= 31:
+        if counts["Critical"] > 0:
             overall = "Critical"
-        elif counts["High"] > 0 or score >= 16:
+        elif counts["High"] > 0:
             overall = "High"
-        elif counts["Medium"] > 0 or score >= 6:
+        elif counts["Medium"] > 0:
             overall = "Medium"
         else:
             overall = "Low"

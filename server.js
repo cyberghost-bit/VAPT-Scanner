@@ -680,6 +680,24 @@ app.post('/scan/start', requireAuthApi, scanLimiter, verifyOriginAndCsrf, async 
   return res.json({ scan_id: scanId });
 });
 
+function deriveOverallRisk(counts = {}) {
+  if ((Number(counts.Critical) || 0) > 0) return 'Critical';
+  if ((Number(counts.High) || 0) > 0) return 'High';
+  if ((Number(counts.Medium) || 0) > 0) return 'Medium';
+  return 'Low';
+}
+
+function normalizeAnalysisRisk(results) {
+  if (!results || typeof results !== 'object') return results;
+  if (results.analysis && typeof results.analysis === 'object') {
+    const counts = results.analysis.severity_counts || {};
+    if (results.analysis.severity_counts) {
+      results.analysis.overall_risk = deriveOverallRisk(counts);
+    }
+  }
+  return results;
+}
+
 app.get('/scan/:scanId/status', requireAuthApi, (req, res) => {
   const { scanId } = req.params;
   if (!isValidScanId(scanId)) return res.status(400).json({ error: 'Invalid scan ID' });
@@ -687,7 +705,7 @@ app.get('/scan/:scanId/status', requireAuthApi, (req, res) => {
   if (!scanSessions.has(scanId)) {
     const scan = db.getScan(scanId);
     if (scan && scan.user_id === req.session.user_id && scan.results) {
-      return res.json({ status: 'completed', progress: [], results: JSON.parse(scan.results) });
+      return res.json({ status: 'completed', progress: [], results: normalizeAnalysisRisk(JSON.parse(scan.results)) });
     }
     return res.status(404).json({ error: 'Scan not found' });
   }
@@ -696,7 +714,7 @@ app.get('/scan/:scanId/status', requireAuthApi, (req, res) => {
   if (data.userId !== req.session.user_id) {
     return res.status(403).json({ error: 'Forbidden' });
   }
-  return res.json({ status: data.status, progress: data.progress, results: data.results || {} });
+  return res.json({ status: data.status, progress: data.progress, results: normalizeAnalysisRisk(data.results || {}) });
 });
 
 app.get('/scan/:scanId/results', requireAuthPage, (req, res) => {
@@ -710,7 +728,7 @@ app.get('/scan/:scanId/results', requireAuthPage, (req, res) => {
     req.flash('error', 'Scan not found.');
     return res.redirect('/history');
   }
-  const results = scan.results ? JSON.parse(scan.results) : {};
+  const results = scan.results ? normalizeAnalysisRisk(JSON.parse(scan.results)) : {};
   return res.render('results', { scan, results });
 });
 
@@ -733,7 +751,7 @@ async function sendAuthorizedReport(req, res, ext) {
   // Always regenerate PDFs on download so stale/legacy files are never served
   if (ext === 'pdf') {
     try {
-      const parsedResults = scan.results ? JSON.parse(scan.results) : {};
+      const parsedResults = scan.results ? normalizeAnalysisRisk(JSON.parse(scan.results)) : {};
       const reportGen = new ReportGenerator(scan.target, parsedResults, scanId);
       if (scan.created_at) reportGen.timestamp = scan.created_at;
       await reportGen.generatePdf();
